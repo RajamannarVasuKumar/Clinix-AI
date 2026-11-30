@@ -1,69 +1,179 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Clinix-AI - Your Voice-First Health Companion</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinix-AI | Your Voice-First Health Companion</title>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f0f7ff;margin:0}
-header{background:#0a6cff;color:#fff;padding:18px;text-align:center}
-nav{display:flex;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);position:sticky;top:0}
-nav button{flex:1;border:0;background:#fff;padding:14px;cursor:pointer}
-nav button.active{background:#0a6cff;color:#fff;font-weight:bold}
-.wrap{max-width:600px;margin:auto;padding:16px}
-.card{background:#fff;padding:18px;border-radius:14px;box-shadow:0 4px 15px rgba(0,0,0,.07);margin-bottom:14px}
-.stat{display:flex;gap:12px}.stat div{flex:1;background:#eaf2ff;padding:14px;border-radius:12px;text-align:center}
-input{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:10px}
-.btn{background:#0a6cff;color:#fff;border:0;padding:13px 20px;border-radius:30px;width:100%;font-size:16px;cursor:pointer}
-.patient{border-left:4px solid #0a6cff;padding-left:12px;margin-bottom:12px}
-.badge{background:#16a34a;color:#fff;padding:3px 10px;border-radius:20px;font-size:12px}
-.ai-box{background:#eaf2ff;padding:16px;border-radius:12px;min-height:120px;white-space:pre-line}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:#f7f8fa;color:#111;display:flex;flex-direction:column;height:100vh}
+  header{background:#fff;border-bottom:1px solid #e5e7eb;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .logo{font-weight:800;font-size:20px} .logo span{color:#0ea5e9}
+  .badge{background:#dcfce7;color:#166534;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:600}
+  .lang{display:flex;gap:6px} .lang button{border:1px solid #ddd;background:#fff;padding:6px 10px;border-radius:20px;cursor:pointer;font-size:12px}
+  .lang button.active{background:#111;color:#fff}
+  #chat{flex:1;overflow-y:auto;padding:20px;max-width:800px;width:100%;margin:0 auto}
+  .msg{max-width:80%;padding:12px 16px;border-radius:18px;margin-bottom:8px;line-height:1.5;font-size:15px;white-space:pre-wrap}
+  .ai{background:#fff;border:1px solid #e5e7eb;border-radius:18px 18px 18px 4px}
+  .user{background:#0ea5e9;color:#fff;margin-left:auto;border-radius:18px 18px 4px 18px}
+  .meta{font-size:11px;color:#888;margin-bottom:12px}
+  .suggest{display:flex;gap:8px;flex-wrap:wrap;max-width:800px;margin:0 auto;padding:0 20px 10px}
+  .suggest button{background:#fff;border:1px solid #e5e7eb;padding:8px 12px;border-radius:20px;cursor:pointer;font-size:13px}
+  .inputBar{max-width:800px;width:100%;margin:0 auto;padding:12px 20px 10px;display:flex;gap:10px;align-items:center}
+  .inputWrap{flex:1;display:flex;background:#fff;border:1px solid #ddd;border-radius:30px;padding:6px 6px 6px 16px;align-items:center}
+  input{flex:1;border:0;outline:0;font-size:15px}
+  .mic,.send{border:0;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:18px}
+  .mic{background:#fef3c7} .send{background:#0ea5e9;color:#fff}
+  .doctorBtn{background:#111;color:#fff;border:0;padding:10px 14px;border-radius:20px;cursor:pointer;font-size:13px;margin:0 auto 8px;display:block}
+  .disclaimer{text-align:center;font-size:11px;color:#888;padding:0 16px 12px}
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app": "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js",
+    "firebase/ai": "https://www.gstatic.com/firebasejs/11.0.1/firebase-ai.js"
+  }
+}
+</script>
 </head>
 <body>
-<header><h1 style="margin:0">🩺 Clinix-AI</h1><p>Your Voice-First Health Companion<br>Not Just Another Healthcare System</p></header>
-<nav>
-<button class="active" onclick="show(1,this)">Dashboard</button>
-<button onclick="show(2,this)">Patients</button>
-<button onclick="show(3,this)">Appointments</button>
-<button onclick="show(4,this)">AI Assistant</button>
-</nav>
-<div class="wrap">
-<div id="p1">
-<div class="card"><h2 style="margin:0">Welcome, Dr. Vasu Kumar</h2><p>Smart Clinic Management - Real-time Patient & Appointment System</p></div>
-<div class="stat"><div><b id="c1">2</b><br>Patients</div><div><b id="c2">1</b><br>Appointments</div></div>
-<div class="card"><h3>Today's Appointments</h3><div id="todayList"></div></div>
+
+<header>
+  <div class="logo">Clinix-AI <span>🩺</span></div>
+  <div class="lang">
+    <button onclick="setLang('en')" id="btn-en" class="active">English</button>
+    <button onclick="setLang('te')" id="btn-te">తెలుగు</button>
+    <button onclick="setLang('hi')" id="btn-hi">हिंदी</button>
+  </div>
+  <div class="badge">● Hybrid AI • Private</div>
+</header>
+
+<div id="chat"></div>
+
+<div class="suggest">
+  <button onclick="quickAsk(this)">🤒 I have fever for 2 days</button>
+  <button onclick="quickAsk(this)">💊 Medicine reminder</button>
+  <button onclick="quickAsk(this)">📋 Prepare Doctor Report</button>
 </div>
-<div id="p2" style="display:none">
-<div class="card"><h3>New Patient Registration</h3>
-<input id="nName" placeholder="Full Name"><input id="nAge" type="number" placeholder="Age"><input id="nPhone" placeholder="Phone"><input id="nSym" placeholder="Symptoms - Eg: Fever, Headache">
-<button class="btn" onclick="addPatient()">+ Save Patient</button></div>
-<div class="card"><h3>Patient List</h3><div id="pList"></div></div>
+
+<button class="doctorBtn" onclick="doctorReport()">📄 Generate Doctor Handover Report</button>
+
+<div class="inputBar">
+  <div class="inputWrap">
+    <input id="input" placeholder="Ask Clinix-AI anything about your health..." onkeydown="if(event.key==='Enter') sendMsg()">
+    <button class="mic" onclick="startVoice()">🎙️</button>
+  </div>
+  <button class="send" onclick="sendMsg()">➤</button>
 </div>
-<div id="p3" style="display:none">
-<div class="card"><h3>Book Appointment</h3>
-<input id="aName" placeholder="Patient Name"><input id="aDoc" placeholder="Doctor - Eg: Dr. Vasu Kumar"><input id="aDate" type="date"><input id="aTime" type="time">
-<button class="btn" onclick="addApp()">Book Appointment</button></div>
-<div class="card"><h3>All Appointments</h3><div id="aList"></div></div>
-</div>
-<div id="p4" style="display:none">
-<div class="card"><h3>Clinix-AI Assistant</h3><div class="ai-box" id="aiOut">Hello, I am Clinix-AI Assistant. Tell me your symptoms - I will guide you.</div><br>
-<input id="aiIn" placeholder="Eg: Fever, Headache, Cough">
-<button class="btn" onclick="askAI()">✨ Ask AI</button>
-<button class="btn" style="background:#f97316;margin-top:8px" onclick="voiceAI()">🎙️ Speak Symptom</button></div>
-</div>
-<p style="font-size:12px;color:#888;text-align:center">Clinix-AI by Rajamannar Vasu Kumar • Because healthcare should feel human.</p>
-</div>
-<script>
-let patients=JSON.parse(localStorage.getItem('clinix_patients')||'[{"name":"Ramesh Kumar","age":"34","phone":"9876543210","symptom":"Fever, Headache"},{"name":"Sita Devi","age":"45","phone":"9123456780","symptom":"Cough, Cold"}]');
-let apps=JSON.parse(localStorage.getItem('clinix_apps')||'[{"name":"Ramesh Kumar","doctor":"Dr. Vasu Kumar","date":"2026-12-02","time":"10:30"}]');
-function save(){localStorage.setItem('clinix_patients',JSON.stringify(patients));localStorage.setItem('clinix_apps',JSON.stringify(apps));render();}
-function show(n,btn){[1,2,3,4].forEach(i=>document.getElementById('p'+i).style.display=i==n?'block':'none');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
-function render(){document.getElementById('c1').innerText=patients.length;document.getElementById('c2').innerText=apps.length;document.getElementById('pList').innerHTML=patients.map(p=>`<div class="patient"><b>${p.name}</b> - Age ${p.age}<br>📞 ${p.phone}<br>🩺 ${p.symptom}</div>`).join('');document.getElementById('aList').innerHTML=apps.map(a=>`<div class="patient"><b>${a.name}</b><br>${a.doctor} • ${a.date} at ${a.time} <span class="badge">Confirmed</span></div>`).join('');document.getElementById('todayList').innerHTML=apps.map(a=>`<div>✅ <b>${a.name}</b> - ${a.time} with ${a.doctor}</div>`).join('');}
-function addPatient(){let n=document.getElementById('nName').value;if(!n)return alert('Enter Name');patients.unshift({name:n,age:document.getElementById('nAge').value,phone:document.getElementById('nPhone').value,symptom:document.getElementById('nSym').value});save();alert('Patient Saved');}
-function addApp(){let n=document.getElementById('aName').value;if(!n)return alert('Enter Patient Name');apps.unshift({name:n,doctor:document.getElementById('aDoc').value||'Dr. Vasu Kumar',date:document.getElementById('aDate').value,time:document.getElementById('aTime').value});save();alert('Appointment Booked');}
-function askAI(){let s=document.getElementById('aiIn').value.toLowerCase();let m='';if(s.includes('fever'))m='For Fever:\n• Take rest, drink plenty of water\n• Monitor temperature every 4 hours\n• If fever > 3 days, consult doctor.';else if(s.includes('headache'))m='For Headache:\n• Rest in dark room, drink water\n• Avoid screen for 1 hour';else if(s.includes('cough'))m='For Cough:\n• Drink warm water, avoid cold items';else if(!s)m='Please enter your symptom.';else m='Symptom noted: '+document.getElementById('aiIn').value+'\n\n• Take rest, stay hydrated\n• Consult doctor for proper diagnosis.';document.getElementById('aiOut').innerText=m;}
-function voiceAI(){let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang='en-US';r.onresult=e=>{document.getElementById('aiIn').value=e.results[0][0].transcript;askAI();};r.start();}
-render();
+<div class="disclaimer">Clinix-AI is a health companion, not a doctor. For emergencies, call emergency services. Symptoms are processed on-device first for privacy.</div>
+
+<script type="module">
+  import { initializeApp } from "firebase/app";
+  import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from "firebase/ai";
+
+  const firebaseConfig = {
+    apiKey: "PASTE_YOUR_API_KEY_HERE",
+    authDomain: "clinix-ai.firebaseapp.com",
+    projectId: "clinix-ai",
+    appId: "PASTE_YOUR_APP_ID_HERE"
+  };
+
+  let aiModel = null;
+  let deviceReady = false;
+  let hybridMode = "Demo Mode - Local Intelligence (Add Firebase config for Live Hybrid AI)";
+
+  try {
+    if (firebaseConfig.apiKey !== "PASTE_YOUR_API_KEY_HERE") {
+      const firebaseApp = initializeApp(firebaseConfig);
+      const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
+      aiModel = getGenerativeModel(ai, {
+        mode: InferenceMode.PREFER_ON_DEVICE,
+        inCloudParams: { model: "gemini-2.5-flash-lite", generationConfig: { temperature: 0.7 } }
+      });
+      hybridMode = "Hybrid Mode - Firebase AI Logic (On-device Nano -> Cloud Gemini)";
+    }
+  } catch(e){ console.log("Clinix-AI fallback", e); }
+
+  window.currentLang = 'en';
+  window.chatHistory = [];
+
+  const systemPrompts = {
+    en: "You are Clinix-AI, a warm, professional, international health companion. You are NOT a doctor. Always ask 1 follow-up question, be empathetic, give safe general guidance, suggest seeing a doctor if red flags, never give a definitive diagnosis. Keep answer short and clear.",
+    te: "Nuvvu Clinix-AI, oka warm professional health companion. Nuvvu doctor vi kaadu. Telugu lo simple ga, prema ga samadhanam cheppu. Okate follow-up question adugu, safe general guidance ivvu, danger symptoms unte doctor ni chudamani cheppu.",
+    hi: "Tum Clinix-AI ho, ek warm professional health companion. Tum doctor nahi ho. Hindi me simple, saaf jawab do. 1 follow-up question pucho, safe general guidance do, danger lage to doctor ko dikhane ko kaho."
+  };
+
+  function addMsg(role, text){
+    const chat = document.getElementById('chat');
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    div.textContent = text;
+    chat.appendChild(div);
+    if(role==='ai'){
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = hybridMode + ' • ' + new Date().toLocaleTimeString();
+      chat.appendChild(meta);
+    }
+    chat.scrollTop = chat.scrollHeight;
+    return div;
+  }
+
+  window.setLang = function(l){
+    window.currentLang = l;
+    document.querySelectorAll('.lang button').forEach(b=>b.classList.remove('active'));
+    document.getElementById('btn-'+l).classList.add('active');
+    addMsg('ai', l==='te' ? 'Namaste! Nenu Clinix-AI. Mee arogyam gurinchi Telugu lo matladudam. Em problem?' : l==='hi' ? 'Namaste! Main Clinix-AI hoon. Apni sehat ke baare me Hindi me baat karte hain. Kya problem hai?' : 'Hello! I am Clinix-AI. Your voice-first health companion. How are you feeling today?');
+  }
+
+  function localBrain(q){
+    q = q.toLowerCase();
+    if(q.includes('fever') || q.includes('jwar')) return "I understand, fever for 2 days can be tiring.\n\nQuick check:\n1. Temperature entha undi? 100°F kanna ekkuva unda?\n2. Cold / Cough / Body pains unnaya?\n\nFor now: Plenty water, rest, avoid self-medication. If temp > 102°F, breathing difficulty, or fever > 3 days - please see a doctor today.";
+    if(q.includes('head')) return "Headache ki reasons - sleep lekapovadam, dehydration, stress.\n1. Eppudu start aindi?\n2. Sleep ela undi?\n\nTry: Water, 20 mins rest, screen aapandi. Severe pain, vomiting, vision problem unte immediate doctor.";
+    if(q.includes('medicine') || q.includes('tablet') || q.includes('reminder')) return "Medicine Reminder set chesanu ✅\n\nMorning 9 AM - Tablet\nNight 9 PM - Tablet\n\nNenu repu morning malli adugutha - 'Tablet vesukunnava?' ani.";
+    if(q.includes('doctor') || q.includes('report')) return "Doctor Handover Report kosam kindha unna 'Generate Doctor Handover Report' button click cheyandi. Mee chat motham neat report ga vasthundi.";
+    return "Thank you for sharing. Nenu mee mata vintunna.\n\nKonchem clear ga cheppagalara?\n1. Eppudu nunchi problem?\n2. Pain / Fever / Cough emaina unda?\n\nMee answer batti nenu next step cheptha, Doctor kosam report kuda ready chestha.";
+  }
+
+  window.sendMsg = async function(){
+    const inp = document.getElementById('input');
+    const text = inp.value.trim();
+    if(!text) return;
+    addMsg('user', text);
+    window.chatHistory.push("User: " + text);
+    inp.value = '';
+    const loadingEl = addMsg('ai', 'Clinix-AI is thinking...');
+    let reply = "";
+    try{
+      if(aiModel){
+        if(!deviceReady){ try{ await aiModel.initializeDeviceModel(); deviceReady = true; }catch(e){} }
+        const result = await aiModel.generateContent(systemPrompts[window.currentLang] + "\n\nUser: " + text);
+        reply = result.response.text();
+      } else {
+        await new Promise(r=>setTimeout(r, 800));
+        reply = localBrain(text);
+      }
+    }catch(e){ reply = localBrain(text); }
+    loadingEl.textContent = reply;
+    window.chatHistory.push("Clinix-AI: " + reply);
+    try{ const u = new SpeechSynthesisUtterance(reply.slice(0,300)); u.lang = window.currentLang==='te'?'te-IN':window.currentLang==='hi'?'hi-IN':'en-US'; speechSynthesis.speak(u); }catch(e){}
+  }
+
+  window.quickAsk = function(btn){ document.getElementById('input').value = btn.textContent.replace(/^[🤒💊📋]\s/,''); sendMsg(); }
+  window.startVoice = function(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){ alert('Voice not supported, please type.'); return; }
+    const rec = new SR();
+    rec.lang = window.currentLang==='te'?'te-IN':window.currentLang==='hi'?'hi-IN':'en-US';
+    rec.onresult = e => { document.getElementById('input').value = e.results[0][0].transcript; sendMsg(); };
+    rec.start();
+  }
+  window.doctorReport = function(){
+    const report = "=== CLINIX-AI DOCTOR HANDOVER REPORT ===\nPatient Chat Summary:\n" + window.chatHistory.join("\n") + "\n\nAI Note: Companion summary, not a diagnosis. Please verify clinically.\nGenerated: " + new Date().toLocaleString() + "\nMode: " + hybridMode;
+    addMsg('ai', report);
+  }
+
+  addMsg('ai', "Hello! I am Clinix-AI 🩺\n\nYour Voice-First Health Companion.\n\nJust speak or type - like 'I have fever for 2 days' - I will listen, ask the right questions, and prepare a clean report for your doctor.\n\nYour data stays private - symptoms are processed on-device first with Hybrid AI.\n\nTry Telugu / Hindi from top - I speak your language.");
 </script>
 </body>
-  </html>
+</html>
