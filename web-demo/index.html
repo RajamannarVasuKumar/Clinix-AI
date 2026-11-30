@@ -7,11 +7,9 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
   body{background:#f7f8fa;color:#111;display:flex;flex-direction:column;height:100vh}
-  header{background:#fff;border-bottom:1px solid #e5e7eb;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  header{background:#fff;border-bottom:1px solid #e5e7eb;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
   .logo{font-weight:800;font-size:20px} .logo span{color:#0ea5e9}
   .badge{background:#dcfce7;color:#166534;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:600}
-  .lang{display:flex;gap:6px} .lang button{border:1px solid #ddd;background:#fff;padding:6px 10px;border-radius:20px;cursor:pointer;font-size:12px}
-  .lang button.active{background:#111;color:#fff}
   #chat{flex:1;overflow-y:auto;padding:20px;max-width:800px;width:100%;margin:0 auto}
   .msg{max-width:80%;padding:12px 16px;border-radius:18px;margin-bottom:8px;line-height:1.5;font-size:15px;white-space:pre-wrap}
   .ai{background:#fff;border:1px solid #e5e7eb;border-radius:18px 18px 18px 4px}
@@ -28,23 +26,13 @@
   .disclaimer{text-align:center;font-size:11px;color:#888;padding:0 16px 12px}
 </style>
 <script type="importmap">
-{
-  "imports": {
-    "firebase/app": "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js",
-    "firebase/ai": "https://www.gstatic.com/firebasejs/11.0.1/firebase-ai.js"
-  }
-}
+{ "imports": { "firebase/app": "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js", "firebase/ai": "https://www.gstatic.com/firebasejs/11.0.1/firebase-ai.js" } }
 </script>
 </head>
 <body>
 <header>
   <div class="logo">Clinix-AI <span>🩺</span></div>
-  <div class="lang">
-    <button onclick="setLang('en')" id="btn-en" class="active">English</button>
-    <button onclick="setLang('te')" id="btn-te">తెలుగు</button>
-    <button onclick="setLang('hi')" id="btn-hi">हिंदी</button>
-  </div>
-  <div class="badge">● Hybrid AI • Private</div>
+  <div class="badge">● Hybrid AI • Private • English</div>
 </header>
 <div id="chat"></div>
 <div class="suggest">
@@ -74,23 +62,14 @@
   };
   let aiModel = null;
   let deviceReady = false;
-  let hybridMode = "Demo Mode - Local Intelligence (Add Firebase config for Live Hybrid AI)";
+  let hybridMode = "Hybrid Mode - Firebase AI Logic (On-device Nano -> Cloud Gemini)";
   try {
     const firebaseApp = initializeApp(firebaseConfig);
     const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
-    aiModel = getGenerativeModel(ai, {
-      mode: InferenceMode.PREFER_ON_DEVICE,
-      inCloudParams: { model: "gemini-2.5-flash-lite", generationConfig: { temperature: 0.7 } }
-    });
-    hybridMode = "Hybrid Mode - Firebase AI Logic (On-device Nano -> Cloud Gemini)";
-  } catch(e){ console.log("Clinix-AI fallback", e); }
-  window.currentLang = 'en';
+    aiModel = getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE, inCloudParams: { model: "gemini-2.5-flash-lite", generationConfig: { temperature: 0.7 } } });
+  } catch(e){ hybridMode = "Demo Mode - Local Intelligence"; console.log(e); }
   window.chatHistory = [];
-  const systemPrompts = {
-    en: "You are Clinix-AI, a warm, professional, international health companion. You are NOT a doctor. Always ask 1 follow-up question, be empathetic, give safe general guidance, suggest seeing a doctor if red flags, never give a definitive diagnosis. Keep answer short and clear.",
-    te: "Nuvvu Clinix-AI, oka warm professional health companion. Nuvvu doctor vi kaadu. Telugu lo simple ga, prema ga samadhanam cheppu. Okate follow-up question adugu, safe general guidance ivvu, danger symptoms unte doctor ni chudamani cheppu.",
-    hi: "Tum Clinix-AI ho, ek warm professional health companion. Tum doctor nahi ho. Hindi me simple, saaf jawab do. 1 follow-up question pucho, safe general guidance do, danger lage to doctor ko dikhane ko kaho."
-  };
+  const systemPrompt = "You are Clinix-AI, a warm, professional, international health companion in English only. You are NOT a doctor. Always ask 1 follow-up question, be empathetic, give safe general guidance, suggest seeing a doctor if red flags, never give a definitive diagnosis. Keep answer short and clear in English.";
   function addMsg(role, text){
     const chat = document.getElementById('chat');
     const div = document.createElement('div');
@@ -106,19 +85,13 @@
     chat.scrollTop = chat.scrollHeight;
     return div;
   }
-  window.setLang = function(l){
-    window.currentLang = l;
-    document.querySelectorAll('.lang button').forEach(b=>b.classList.remove('active'));
-    document.getElementById('btn-'+l).classList.add('active');
-    addMsg('ai', l==='te' ? 'Namaste! Nenu Clinix-AI. Mee arogyam gurinchi Telugu lo matladudam. Em problem?' : l==='hi' ? 'Namaste! Main Clinix-AI hoon. Apni sehat ke baare me Hindi me baat karte hain. Kya problem hai?' : 'Hello! I am Clinix-AI. Your voice-first health companion. How are you feeling today?');
-  }
   function localBrain(q){
     q = q.toLowerCase();
-    if(q.includes('fever') || q.includes('jwar')) return "I understand, fever for 2 days can be tiring.\n\nQuick check:\n1. Temperature entha undi? 100°F kanna ekkuva unda?\n2. Cold / Cough / Body pains unnaya?\n\nFor now: Plenty water, rest, avoid self-medication. If temp > 102°F, breathing difficulty, or fever > 3 days - please see a doctor today.";
-    if(q.includes('head')) return "Headache ki reasons - sleep lekapovadam, dehydration, stress.\n1. Eppudu start aindi?\n2. Sleep ela undi?\n\nTry: Water, 20 mins rest, screen aapandi. Severe pain, vomiting, vision problem unte immediate doctor.";
-    if(q.includes('medicine') || q.includes('tablet') || q.includes('reminder')) return "Medicine Reminder set chesanu ✅\n\nMorning 9 AM - Tablet\nNight 9 PM - Tablet\n\nNenu repu morning malli adugutha - 'Tablet vesukunnava?' ani.";
-    if(q.includes('doctor') || q.includes('report')) return "Doctor Handover Report kosam kindha unna 'Generate Doctor Handover Report' button click cheyandi. Mee chat motham neat report ga vasthundi.";
-    return "Thank you for sharing. Nenu mee mata vintunna.\n\nKonchem clear ga cheppagalara?\n1. Eppudu nunchi problem?\n2. Pain / Fever / Cough emaina unda?\n\nMee answer batti nenu next step cheptha, Doctor kosam report kuda ready chestha.";
+    if(q.includes('fever')) return "I understand, fever for 2 days can be tiring.\n\nQuick check:\n1. What is your temperature? Is it above 100°F?\n2. Do you have cold, cough, or body pain?\n\nFor now: Drink plenty of water, rest, and avoid self-medication. If temp is above 102°F, you have breathing difficulty, or fever lasts more than 3 days - please see a doctor today.";
+    if(q.includes('head')) return "Headache can be caused by lack of sleep, dehydration, or stress.\n1. When did it start?\n2. How was your sleep?\n\nTry: Drink water, rest for 20 minutes, and avoid screens. If you have severe pain, vomiting, or vision problems, see a doctor immediately.";
+    if(q.includes('medicine') || q.includes('tablet') || q.includes('reminder')) return "Medicine Reminder set ✅\n\nMorning 9 AM - Tablet\nNight 9 PM - Tablet\n\nI will ask you again tomorrow morning - 'Did you take your tablet?'";
+    if(q.includes('doctor') || q.includes('report')) return "To create a Doctor Handover Report, please click the 'Generate Doctor Handover Report' button below. Your full chat will become a clean report.";
+    return "Thank you for sharing. I am listening.\n\nCould you tell me a bit more clearly?\n1. Since when do you have this problem?\n2. Do you have any pain, fever, or cough?\n\nBased on your answer, I will suggest the next step and prepare a report for your doctor.";
   }
   window.sendMsg = async function(){
     const inp = document.getElementById('input');
@@ -132,23 +105,19 @@
     try{
       if(aiModel){
         if(!deviceReady){ try{ await aiModel.initializeDeviceModel(); deviceReady = true; }catch(e){} }
-        const result = await aiModel.generateContent(systemPrompts[window.currentLang] + "\n\nUser: " + text);
+        const result = await aiModel.generateContent(systemPrompt + "\n\nUser: " + text);
         reply = result.response.text();
-      } else {
-        await new Promise(r=>setTimeout(r, 800));
-        reply = localBrain(text);
-      }
+      } else { await new Promise(r=>setTimeout(r, 800)); reply = localBrain(text); }
     }catch(e){ reply = localBrain(text); }
     loadingEl.textContent = reply;
     window.chatHistory.push("Clinix-AI: " + reply);
-    try{ const u = new SpeechSynthesisUtterance(reply.slice(0,300)); u.lang = window.currentLang==='te'?'te-IN':window.currentLang==='hi'?'hi-IN':'en-US'; speechSynthesis.speak(u); }catch(e){}
+    try{ const u = new SpeechSynthesisUtterance(reply.slice(0,300)); u.lang = 'en-US'; speechSynthesis.speak(u); }catch(e){}
   }
   window.quickAsk = function(btn){ document.getElementById('input').value = btn.textContent.replace(/^[🤒💊📋]\s/,''); sendMsg(); }
   window.startVoice = function(){
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if(!SR){ alert('Voice not supported, please type.'); return; }
-    const rec = new SR();
-    rec.lang = window.currentLang==='te'?'te-IN':window.currentLang==='hi'?'hi-IN':'en-US';
+    const rec = new SR(); rec.lang = 'en-US';
     rec.onresult = e => { document.getElementById('input').value = e.results[0][0].transcript; sendMsg(); };
     rec.start();
   }
@@ -156,7 +125,7 @@
     const report = "=== CLINIX-AI DOCTOR HANDOVER REPORT ===\nPatient Chat Summary:\n" + window.chatHistory.join("\n") + "\n\nAI Note: Companion summary, not a diagnosis. Please verify clinically.\nGenerated: " + new Date().toLocaleString() + "\nMode: " + hybridMode;
     addMsg('ai', report);
   }
-  addMsg('ai', "Hello! I am Clinix-AI 🩺\n\nYour Voice-First Health Companion.\n\nJust speak or type - like 'I have fever for 2 days' - I will listen, ask the right questions, and prepare a clean report for your doctor.\n\nYour data stays private - symptoms are processed on-device first with Hybrid AI.\n\nTry Telugu / Hindi from top - I speak your language.");
+  addMsg('ai', "Hello! I am Clinix-AI 🩺\n\nYour Voice-First Health Companion.\n\nJust speak or type - like 'I have fever for 2 days' - I will listen, ask the right questions, and prepare a clean report for your doctor.\n\nYour data stays private - symptoms are processed on-device first with Hybrid AI.");
 </script>
 </body>
 </html>
