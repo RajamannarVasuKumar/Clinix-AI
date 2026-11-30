@@ -37,7 +37,6 @@
 </script>
 </head>
 <body>
-
 <header>
   <div class="logo">Clinix-AI <span>🩺</span></div>
   <div class="lang">
@@ -47,17 +46,13 @@
   </div>
   <div class="badge">● Hybrid AI • Private</div>
 </header>
-
 <div id="chat"></div>
-
 <div class="suggest">
   <button onclick="quickAsk(this)">🤒 I have fever for 2 days</button>
   <button onclick="quickAsk(this)">💊 Medicine reminder</button>
   <button onclick="quickAsk(this)">📋 Prepare Doctor Report</button>
 </div>
-
 <button class="doctorBtn" onclick="doctorReport()">📄 Generate Doctor Handover Report</button>
-
 <div class="inputBar">
   <div class="inputWrap">
     <input id="input" placeholder="Ask Clinix-AI anything about your health..." onkeydown="if(event.key==='Enter') sendMsg()">
@@ -66,43 +61,36 @@
   <button class="send" onclick="sendMsg()">➤</button>
 </div>
 <div class="disclaimer">Clinix-AI is a health companion, not a doctor. For emergencies, call emergency services. Symptoms are processed on-device first for privacy.</div>
-
 <script type="module">
   import { initializeApp } from "firebase/app";
   import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from "firebase/ai";
-
   const firebaseConfig = {
-    apiKey: "PASTE_YOUR_API_KEY_HERE",
-    authDomain: "clinix-ai.firebaseapp.com",
-    projectId: "clinix-ai",
-    appId: "PASTE_YOUR_APP_ID_HERE"
+    apiKey: "AIzaSyAjrY1vZ7HlI6Bc90ojaUYH3oDk8ZL2Wg0",
+    authDomain: "clinix-ai-9a63c.firebaseapp.com",
+    projectId: "clinix-ai-9a63c",
+    storageBucket: "clinix-ai-9a63c.firebasestorage.app",
+    messagingSenderId: "299275374049",
+    appId: "1:299275374049:web:d81a5864ca8009b243d6a0"
   };
-
   let aiModel = null;
   let deviceReady = false;
   let hybridMode = "Demo Mode - Local Intelligence (Add Firebase config for Live Hybrid AI)";
-
   try {
-    if (firebaseConfig.apiKey !== "PASTE_YOUR_API_KEY_HERE") {
-      const firebaseApp = initializeApp(firebaseConfig);
-      const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
-      aiModel = getGenerativeModel(ai, {
-        mode: InferenceMode.PREFER_ON_DEVICE,
-        inCloudParams: { model: "gemini-2.5-flash-lite", generationConfig: { temperature: 0.7 } }
-      });
-      hybridMode = "Hybrid Mode - Firebase AI Logic (On-device Nano -> Cloud Gemini)";
-    }
+    const firebaseApp = initializeApp(firebaseConfig);
+    const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
+    aiModel = getGenerativeModel(ai, {
+      mode: InferenceMode.PREFER_ON_DEVICE,
+      inCloudParams: { model: "gemini-2.5-flash-lite", generationConfig: { temperature: 0.7 } }
+    });
+    hybridMode = "Hybrid Mode - Firebase AI Logic (On-device Nano -> Cloud Gemini)";
   } catch(e){ console.log("Clinix-AI fallback", e); }
-
   window.currentLang = 'en';
   window.chatHistory = [];
-
   const systemPrompts = {
     en: "You are Clinix-AI, a warm, professional, international health companion. You are NOT a doctor. Always ask 1 follow-up question, be empathetic, give safe general guidance, suggest seeing a doctor if red flags, never give a definitive diagnosis. Keep answer short and clear.",
     te: "Nuvvu Clinix-AI, oka warm professional health companion. Nuvvu doctor vi kaadu. Telugu lo simple ga, prema ga samadhanam cheppu. Okate follow-up question adugu, safe general guidance ivvu, danger symptoms unte doctor ni chudamani cheppu.",
     hi: "Tum Clinix-AI ho, ek warm professional health companion. Tum doctor nahi ho. Hindi me simple, saaf jawab do. 1 follow-up question pucho, safe general guidance do, danger lage to doctor ko dikhane ko kaho."
   };
-
   function addMsg(role, text){
     const chat = document.getElementById('chat');
     const div = document.createElement('div');
@@ -118,14 +106,12 @@
     chat.scrollTop = chat.scrollHeight;
     return div;
   }
-
   window.setLang = function(l){
     window.currentLang = l;
     document.querySelectorAll('.lang button').forEach(b=>b.classList.remove('active'));
     document.getElementById('btn-'+l).classList.add('active');
     addMsg('ai', l==='te' ? 'Namaste! Nenu Clinix-AI. Mee arogyam gurinchi Telugu lo matladudam. Em problem?' : l==='hi' ? 'Namaste! Main Clinix-AI hoon. Apni sehat ke baare me Hindi me baat karte hain. Kya problem hai?' : 'Hello! I am Clinix-AI. Your voice-first health companion. How are you feeling today?');
   }
-
   function localBrain(q){
     q = q.toLowerCase();
     if(q.includes('fever') || q.includes('jwar')) return "I understand, fever for 2 days can be tiring.\n\nQuick check:\n1. Temperature entha undi? 100°F kanna ekkuva unda?\n2. Cold / Cough / Body pains unnaya?\n\nFor now: Plenty water, rest, avoid self-medication. If temp > 102°F, breathing difficulty, or fever > 3 days - please see a doctor today.";
@@ -134,7 +120,6 @@
     if(q.includes('doctor') || q.includes('report')) return "Doctor Handover Report kosam kindha unna 'Generate Doctor Handover Report' button click cheyandi. Mee chat motham neat report ga vasthundi.";
     return "Thank you for sharing. Nenu mee mata vintunna.\n\nKonchem clear ga cheppagalara?\n1. Eppudu nunchi problem?\n2. Pain / Fever / Cough emaina unda?\n\nMee answer batti nenu next step cheptha, Doctor kosam report kuda ready chestha.";
   }
-
   window.sendMsg = async function(){
     const inp = document.getElementById('input');
     const text = inp.value.trim();
@@ -158,7 +143,6 @@
     window.chatHistory.push("Clinix-AI: " + reply);
     try{ const u = new SpeechSynthesisUtterance(reply.slice(0,300)); u.lang = window.currentLang==='te'?'te-IN':window.currentLang==='hi'?'hi-IN':'en-US'; speechSynthesis.speak(u); }catch(e){}
   }
-
   window.quickAsk = function(btn){ document.getElementById('input').value = btn.textContent.replace(/^[🤒💊📋]\s/,''); sendMsg(); }
   window.startVoice = function(){
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -172,7 +156,6 @@
     const report = "=== CLINIX-AI DOCTOR HANDOVER REPORT ===\nPatient Chat Summary:\n" + window.chatHistory.join("\n") + "\n\nAI Note: Companion summary, not a diagnosis. Please verify clinically.\nGenerated: " + new Date().toLocaleString() + "\nMode: " + hybridMode;
     addMsg('ai', report);
   }
-
   addMsg('ai', "Hello! I am Clinix-AI 🩺\n\nYour Voice-First Health Companion.\n\nJust speak or type - like 'I have fever for 2 days' - I will listen, ask the right questions, and prepare a clean report for your doctor.\n\nYour data stays private - symptoms are processed on-device first with Hybrid AI.\n\nTry Telugu / Hindi from top - I speak your language.");
 </script>
 </body>
