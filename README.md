@@ -1,5 +1,7 @@
 # Clinix-AI 🩺
 
+🚀 **Live Demo:** https://rajamannarvasukumar.github.io/Clinix-AI/
+
 > Your Voice-First Health Companion — Not Just Another Healthcare System.
 
 Clinix-AI is an AI-powered Health Companion that stays beside doctors and patients like a trusted third person at home. It listens, understands, and helps — in your own language.
