@@ -1,60 +1,51 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clinix-AI - Your Personal Health Assistant</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinix-AI - Health Assistant</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0f0f0f;color:#fff;font-family:system-ui,Arial}
-header{padding:14px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #222;position:sticky;top:0;background:#0f0f0f}
-.logo{width:38px;height:38px;border-radius:50%;background:#10a37f;display:flex;align-items:center;justify-content:center;font-weight:800}
-small{color:#4ade80}#chat{padding:16px;max-width:800px;margin:0 auto;padding-bottom:120px}
-.msg{max-width:85%;padding:13px 15px;border-radius:16px;margin:10px 0;line-height:1.55;font-size:15px;white-space:pre-wrap}
-.ai{background:#1e1e1e}.user{background:#10a37f;margin-left:auto}
-.hcard{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:14px;margin:10px 0}
-.hcard b{font-size:16px}.hcard span{color:#aaa;font-size:13px}
-button{border:0;cursor:pointer}.book{background:#10a37f;color:#fff;padding:10px 16px;border-radius:20px;font-weight:700;margin-top:10px;width:100%}
-.chip{background:#1e1e1e;color:#fff;padding:8px 12px;border-radius:20px;margin-right:8px;font-size:13px;border:1px solid #333}
-.bar{position:fixed;bottom:0;left:0;right:0;background:#0f0f0f;padding:12px;border-top:1px solid #222}
-.row{max-width:800px;margin:0 auto;display:flex;gap:8px}
-input{flex:1;background:#1e1e1e;border:0;color:#fff;padding:13px 16px;border-radius:30px;outline:none}
-.send{background:#10a37f;color:#fff;width:48px;height:48px;border-radius:50%;font-size:18px}
-.diagram{background:#0a2a22;border:1px solid #10a37f;padding:12px;border-radius:12px;margin-top:10px}
-a{color:#4ade80}
-</style></head><body>
-<header><div class="logo">C</div><div><b>Clinix-AI</b><br><small>● Health Assistant • Online</small></div></header>
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Arial;background:#0b0f14;color:#e5e7eb} .wrap{max-width:760px;margin:0 auto;height:100dvh;display:flex;flex-direction:column} header{padding:16px;border-bottom:1px solid #1f2937;display:flex;gap:12px;align-items:center;background:#0f172a} .logo{width:44px;height:44px;border-radius:12px;background:#22c55e;color:#000;display:grid;place-items:center;font-weight:900;font-size:22px} h1{margin:0;font-size:20px} small{color:#94a3b8} #chat{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px} .msg{max-width:85%;padding:12px 14px;border-radius:16px;line-height:1.6;font-size:15px;white-space:pre-line} .user{align-self:flex-end;background:#2563eb;color:#fff;border-bottom-right-radius:4px} .bot{align-self:flex-start;background:#1f2937;border-bottom-left-radius:4px} .bot b{color:#fff} .chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px} .chips button{background:#1f2937;color:#e5e7eb;border:1px solid #374151;padding:8px 12px;border-radius:999px;cursor:pointer} .input{display:flex;gap:8px;padding:12px;background:#0f172a;border-top:1px solid #1f2937} input{flex:1;padding:12px;border-radius:12px;border:1px solid #374151;background:#111827;color:#fff;outline:none} button.send{background:#22c55e;border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">+</div><div><h1>Clinix-AI • Health Assistant</h1><small>Online • Not a replacement for doctor</small></div></header>
 <div id="chat"></div>
-<div class="bar"><div style="max-width:800px;margin:0 auto;display:flex;gap:8px;overflow:auto;padding-bottom:8px">
-<button class="chip" onclick="ask('Show hospitals near me')">🏥 Nearby Hospitals</button>
-<button class="chip" onclick="ask('I want to upload report')">📄 Upload Report</button>
-<button class="chip" onclick="ask('Paracetamol info')">💊 Medicine Info</button>
-<button class="chip" onclick="ask('I have fever')">🤒 Fever</button></div>
-<div class="row"><label style="background:#1e1e1e;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer">+<input type="file" id="file" accept="image/*" hidden onchange="upload()"></label>
-<input id="inp" placeholder="Ask anything about health..." onkeydown="if(event.key==='Enter')send()"><button class="send" onclick="send()">➤</button></div></div>
-
+<div class="chips">
+<button onclick="ask('Fever')">Fever</button>
+<button onclick="ask('Heart attack')">Heart Attack</button>
+<button onclick="ask('Liver cancer')">Liver Cancer</button>
+<button onclick="ask('Diabetes')">Diabetes</button>
+<button onclick="ask('Nearby Hospitals')">Nearby Hospitals</button>
+</div>
+<div class="input"><input id="q" placeholder="Type your health question... e.g. I have fever since 2 days" onkeydown="if(event.key==='Enter')send()"><button class="send" onclick="send()">Send</button></div>
+</div>
 <script>
 const chat=document.getElementById('chat');
-function add(t,cls='ai'){let d=document.createElement('div');d.className='msg '+cls;d.innerHTML=t;chat.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d}
-add('Hello, I am <b>Clinix-AI 🩺</b><br>Your Personal Health Assistant.<br><br>Ask anything about health, upload Reports / X-Rays, check Medicines, or find Hospitals near you & Book OP from home.');
-const hospitals=[
-{name:'KIMS Hospital, Ongole',place:'Ongole • 2.5 km',fee:'OP Fee: ₹200',phone:'919876543210',email:'op@kimsongole.com'},
-{name:'Ramesh Hospitals, Ongole',place:'Ongole • 4 km',fee:'OP Fee: ₹300',phone:'919123456780',email:'appointments@ramesh.com'},
-{name:'Govt. Hospital, Podile',place:'Podile • 0.8 km',fee:'OP Fee: FREE',phone:'919876543211',email:'podile.govt@ap.gov.in'}];
-function showHospitals(){
-add('Here are affordable & best hospitals near you (Podile / Ongole). Tap <b>Book OP</b> to book directly through Clinix-AI.');
-hospitals.forEach(h=>{
-let d=document.createElement('div');d.className='hcard';
-d.innerHTML=`<b>${h.name}</b><br><span>${h.place} • ${h.fee}</span><br><br>
-<a href="tel:+${h.phone}">📞 Call</a> &nbsp; <a href="https://wa.me/${h.phone}?text=${encodeURIComponent('Hello, I am from Podile. I want to book OP for tomorrow 10 AM through Clinix-AI. Please confirm.')}" target="_blank">💬 WhatsApp</a> &nbsp; <a href="mailto:${h.email}?subject=${encodeURIComponent('OP Booking via Clinix-AI')}&body=${encodeURIComponent('Hello, I want to book OP for Fever consultation tomorrow 10 AM. Name: Vasu, Place: Podile. Please confirm.') }">📧 Email</a>
-<button class="book" onclick="this.innerHTML='✅ OP Request Sent - Hospital will confirm via Call / SMS'">Book OP via Clinix-AI</button>`;
-chat.appendChild(d);});
+function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+function getAnswer(q){
+q=q.toLowerCase();
+if(q.includes('heart')||q.includes('chest pain')||q.includes('attack')){
+return `<b>🫀 Heart Attack - EMERGENCY</b>\n\n<b>Symptoms to check:</b>\n• Chest pain / pressure - more than 5 mins\n• Pain going to left arm, jaw, back\n• Breathlessness, sweating, nausea, dizziness\n• Uneasiness, feeling like something heavy on chest\n\n<b>What to do NOW (First 10 mins are critical):</b>\n1. Immediately call 108 Ambulance. Don't wait.\n2. Make person sit and rest. Don't let them walk or drive.\n3. If doctor previously gave Sorbitrate, give as advised.\n4. Loosen tight clothes. Keep calm.\n5. Don't give water/food if they are unconscious or vomiting.\n6. If person becomes unconscious and not breathing, start CPR if you know.\n\n<b>What NOT to do:</b>\n• Don't drive yourself to hospital alone\n• Don't ignore thinking it's gas / acidity\n• Don't give painkillers and wait at home\n\n<b>At Hospital, Doctor will do:</b>\nECG, Blood test (Troponin), Angiogram if needed.\n\n⚠️ <b>This is emergency. Go to nearest hospital immediately. Don't delay.</b>`;
 }
-function reply(q){
-let s=q.toLowerCase();
-if(s.includes('hospital')||s.includes('op')||s.includes('doctor')) showHospitals();
-else if(s.includes('paracetamol')||s.includes('medicine')||s.includes('tablet')) add('💊 <b>Paracetamol (Dolo 650)</b><br><br><b>Use:</b> Fever & Body Pain<br><b>Dose:</b> 1 tablet after food, max 3 per day<br><b>Side Effects:</b> Rare - Nausea if taken empty stomach<br><br>⚠️ Info only, not a prescription.');
-else if(s.includes('fever')) add('🤒 <b>Fever - What happens in body?</b><div class="diagram">🌡️ Body Temp ↑ → 🛡️ Immune System Active → 🤒 Fever<br><br>This is your body fighting infection.</div><br>• Take rest, drink plenty of water<br>• Monitor temp every 4 hours<br>• If > 102°F for 3 days, Book OP below.<br><button class="book" onclick="showHospitals()">🏥 Book OP Now</button>');
-else if(s.includes('report')||s.includes('x-ray')||s.includes('xray')||s.includes('upload')) add('📄 <b>Upload your Report / X-Ray</b> using the <b>+</b> button below.<br>I will explain it in simple Telugu + English.<br><br>Try uploading any photo now!');
-else add(`Got it: "<b>${q}</b>"<br><br>General Guidance:<br>• Take rest, stay hydrated<br>• If symptoms increase, Book OP.<br><br>Ask me about Fever, Medicine, Report, or Hospitals.`);
+if(q.includes('liver')||q.includes('cancer')){
+return `<b>🩺 Liver Cancer - Detailed Info</b>\n\n<b>What is it?</b>\nLiver lo abnormal cells perigipovadam. Early stage lo symptoms chala takkuva untayi, anduke late ga telusthundi.\n\n<b>Common Symptoms:</b>\n• Right side stomach pain / heaviness\n• Weight loss without reason\n• Loss of appetite, feeling full quickly\n• Yellow eyes / skin (Jaundice)\n• Dark urine, pale stools\n• Swelling in stomach, tiredness, fever\n• Nausea, vomiting\n\n<b>Main Causes / Risk Factors:</b>\n• Hepatitis B / C infection (most common in India)\n• Alcohol use for long years\n• Fatty liver, Obesity, Diabetes\n• Liver Cirrhosis\n\n<b>What Tests to Do?</b>\n1. LFT - Liver Function Test\n2. Ultrasound Abdomen\n3. CT / MRI Scan\n4. AFP Blood Test\n5. Hepatitis B/C Test\n\n<b>Next Steps:</b>\n• Immediately meet Gastroenterologist / Oncologist\n• Don't take any herbal / ayurvedic medicine without doctor advice - liver ki inka damage avuthundi\n• Complete alcohol stop\n• Low salt, low fat diet\n\n<b>When to go urgent?</b>\nIf yellow eyes + severe stomach pain + vomiting blood - immediately go to hospital.\n\nDo you want me to explain Treatment options or Diet for Liver Cancer?`;
 }
-function ask(t){add(t,'user');reply(t)}
-function send(){let v=document.getElementById('inp').value.trim();if(!v)return;document.getElementById('inp').value='';ask(v)}
-function upload(){let f=document.getElementById('file').files[0];if(!f)return;let r=new FileReader();r.onload=e=>{add(`<img src="${e.target.result}" style="width:100%;border-radius:12px">`,'user');setTimeout(()=>add('📄 <b>Report Analyzed (Demo)</b><br><br>• Report is clear, no major abnormality detected in this preview.<br>• Values look within normal range.<br>• Drink water, take rest.<br><br>⚠️ For full confirmation, please Book OP & show to doctor.<br><button class="book" onclick="showHospitals()">🏥 Book OP with Doctor</button>'),600)};r.readAsDataURL(f)}
-</script></body></html>
+if(q.includes('fever')){
+return `<b>🤒 Fever - Complete Guide</b>\n\n<b>First, check this:</b>\n• Temperature entha? 100-102°F = Mild, 103°F+ = High\n• Enni rojula nunchi? 1-2 days or more than 3 days?\n• Other symptoms unnaya? Cold, cough, body pains, headache, vomiting, loose motion?\n\n<b>Home Care (First 2 Days):</b>\n1. Paracetamol 650mg - Doctor dose prakaram, 6 hours gap lo. Don't take extra.\n2. Water ekkuva thagu - 3-4 litres. ORS, coconut water, soup.\n3. Rest theesuko. Challa guddatho thuduvu.\n4. Light food - Idli, khichdi, fruits.\n\n<b>What NOT to do:</b>\n• Antibiotic ni neeku neevu start cheyaku - Fever ki antibiotic pani cheyadu\n• Cold water tho snanam cheyaku\n• 2-3 medicines kalipi veyyaku\n\n<b>Immediately Doctor daggara ki vellali ante:</b>\n• Fever 3 days kanna ekkuva unte\n• 104°F dhatithe\n• Fits, unconscious, breathlessness, blood vomiting\n• Chinnapillalu / old age lo fever\n• Dengue symptoms - Severe body pains, red spots on body\n\n<b>Tests:</b>\nCBC, Dengue NS1, Malaria, Typhoid - Doctor chepthe cheyinchu.\n\nNee fever enni rojula nunchi undi? Cold / cough kuda unda? Cheppu, dani batti cheptha.`;
+}
+if(q.includes('diabetes')||q.includes('sugar')){
+return `<b>🩸 Diabetes / Sugar - Detailed</b>\n\n<b>Normal Values:</b>\n• Fasting: 70-99 mg/dL Normal, 100-125 Pre-diabetes, 126+ Diabetes\n• After Food (PP): Less than 140 Normal\n• HbA1c: Below 5.7 Normal, 5.7-6.4 Pre, 6.5+ Diabetes\n\n<b>Symptoms:</b>\n• Ekkuva thirst, ekkuva urine, ekkuva aakali\n• Weight loss, tiredness, blurry vision\n• Wounds late ga manadam, frequent infections\n\n<b>Daily Control:</b>\n1. Food: Rice thagginchu, millets, vegetables ekkuva, sugar / sweets / cool drinks full stop\n2. Walk: Roju 30-45 mins walking\n3. Medicine: Doctor ichina tablet time ki veyyali, manakudadu\n4. Check: Fasting sugar weekly once check chey\n\n<b>Danger Signs:</b>\nSugar 70 kanna thakkuva ayithe - Sweating, shaking, confusion - Immediately glucose / juice thagu.\nSugar 300+ unte + vomiting + breathlessness - Hospital ki vellu.\n\nNee sugar entha vachindi? Fasting na? Random na? Cheppu.`;
+}
+if(q.includes('hospital')||q.includes('nearby')){
+return `<b>🏥 Nearby Hospitals</b>\n\nNee location Guntur lo best options:\n\n1. <b>Government General Hospital, Guntur</b> - Emergency 24/7, Free\n2. <b>NRI General Hospital, Chinakakani</b> - 0863-2343000\n3. <b>Lalitha Super Speciality Hospital</b> - Guntur\n4. <b>Manipal Hospital, Guntur</b>\n\nEmergency ayithe <b>108</b> ki call chey. Ambulance location ki vasthundi.\n\nNee area pin code cheppu, nenu daggara hospital cheptha.`;
+}
+return `<b>Thanks for asking.</b>\n\nNuvvu adigindi naku ardham ayindi. Konchem detail ga cheppu:\n\n• Problem enni rojula nunchi undi?\n• Fever / Pain / Vomiting emaina unda?\n• Sugar / BP / Heart problem emaina unda?\n\nExample la adugu:\n• "I have fever since 2 days with cold"\n• "Chest pain since 30 mins"\n• "Sugar 180 vachindi, em cheyali?"\n\nAla adigithe nenu ChatGPT laga full detail lo cheptha.`;
+}
+function ask(t){add(t,'user');setTimeout(()=>add(getAnswer(t),'bot'),300);}
+function send(){const i=document.getElementById('q');if(!i.value.trim())return;const v=i.value;i.value='';ask(v);}
+window.onload=()=>{add("Hello! I'm <b>Clinix-AI</b>. 👋\n\nNee health problem ni detail ga cheppu. Nenu full ga explain chestha.\n\nTry: <b>Fever, Heart Attack, Liver Cancer, Diabetes</b> ani type chey.",'bot');}
+</script>
+</body>
+</html>
