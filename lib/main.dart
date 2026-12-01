@@ -2,16 +2,6 @@ import 'package:flutter/material.dart';
 
 void main() => runApp(const ClinixApp());
 
-class Patient {
-  final String name; final int age; final String phone; final String symptom; final String date;
-  Patient({required this.name, required this.age, required this.phone, required this.symptom, required this.date});
-}
-
-class Appointment {
-  final String patientName; final String doctor; final String date; final String time;
-  Appointment({required this.patientName, required this.doctor, required this.date, required this.time});
-}
-
 class ClinixApp extends StatelessWidget {
   const ClinixApp({super.key});
   @override
@@ -19,92 +9,112 @@ class ClinixApp extends StatelessWidget {
     return MaterialApp(
       title: 'Clinix-AI',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
-      home: const HomeScreen(),
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: const Color(0xFF0F0F0F), // ChatGPT Black
+        primaryColor: const Color(0xFF10A37F),
+      ),
+      home: const ChatScreen(),
     );
   }
 }
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
+class ChatMessage {
+  final String text; final bool isUser; final String type; // text, hospital, report
+  ChatMessage({required this.text, required this.isUser, this.type = 'text'});
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  int _index = 0;
-  final List<Patient> patients = [
-    Patient(name: 'Ramesh Kumar', age: 34, phone: '9876543210', symptom: 'Fever, Headache', date: '01 Dec 2026'),
-    Patient(name: 'Sita Devi', age: 45, phone: '9123456780', symptom: 'Cough, Cold', date: '01 Dec 2026'),
+class Hospital {
+  final String name; final String place; final String fee; final String phone; final String email;
+  Hospital({required this.name, required this.place, required this.fee, required this.phone, required this.email});
+}
+
+class ChatScreen extends StatefulWidget {
+  const ChatScreen({super.key});
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  final TextEditingController _msgC = TextEditingController();
+  List<ChatMessage> chats = [
+    ChatMessage(text: 'Hello, I am Clinix-AI 🩺\nYour Personal Health Assistant.\n\nAsk anything about health, upload Reports / X-Rays, check Medicines, or find Hospitals near you.', isUser: false),
   ];
-  final List<Appointment> appointments = [
-    Appointment(patientName: 'Ramesh Kumar', doctor: 'Dr. Vasu Kumar', date: '02 Dec 2026', time: '10:30 AM'),
+
+  final List<Hospital> hospitals = [
+    Hospital(name: 'KIMS Hospital', place: 'Ongole • 2.5 km', fee: 'OP Fee: ₹200', phone: '08592-123456', email: 'op@kimsongole.com'),
+    Hospital(name: 'Ramesh Hospitals', place: 'Ongole • 4 km', fee: 'OP Fee: ₹300', phone: '08592-654321', email: 'appointments@ramesh.com'),
+    Hospital(name: 'Govt. Hospital, Podile', place: 'Podile • 0.8 km', fee: 'OP Fee: Free', phone: '08592-000000', email: 'podile.govt@ap.gov.in'),
   ];
+
+  void _send(String input) {
+    if (input.trim().isEmpty) return;
+    setState(() => chats.add(ChatMessage(text: input, isUser: true)));
+    String s = input.toLowerCase();
+    String reply = '';
+
+    if (s.contains('hospital') || s.contains('op') || s.contains('doctor')) {
+      reply = 'Here are affordable & best hospitals near you (Podile / Ongole). Tap BOOK OP to book directly through Clinix-AI.';
+      setState(() => chats.add(ChatMessage(text: reply, isUser: false, type: 'hospital')));
+    } else if (s.contains('paracetamol') || s.contains('medicine') || s.contains('tablet')) {
+      reply = '💊 Paracetamol (Dolo 650)\n\nUse: Fever & Body Pain\nDose: 1 tablet after food, max 3 per day\nSide Effects: Rare - Nausea if taken empty stomach\n\n⚠️ This is info only, not a prescription. Consult doctor.';
+      setState(() => chats.add(ChatMessage(text: reply, isUser: false)));
+    } else if (s.contains('fever')) {
+      reply = '🤒 Fever - What happens in body?\n\n[Diagram: Body Temp ↑ → Immune System Active]\n\n• Take rest, drink plenty of water\n• Monitor temp every 4 hours\n• If > 102°F for 3 days, Book OP below.';
+      setState(() => chats.add(ChatMessage(text: reply, isUser: false)));
+    } else if (s.contains('report') || s.contains('x-ray') || s.contains('xray')) {
+      reply = '📄 Upload your Report / X-Ray using the + button below.\nI will explain it in simple Telugu + English.';
+      setState(() => chats.add(ChatMessage(text: reply, isUser: false)));
+    } else {
+      reply = 'Got it: "$input"\n\nGeneral Guidance:\n• Take rest, stay hydrated\n• If symptoms increase, Book OP in Hospitals.\n\nAsk me about Fever, Medicine, Report, or Hospitals.';
+      setState(() => chats.add(ChatMessage(text: reply, isUser: false)));
+    }
+    _msgC.clear();
+  }
+
+  void _bookOP(Hospital h) {
+    showModalBottomSheet(context: context, backgroundColor: const Color(0xFF1E1E1E), shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))), builder: (ctx) => Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Book OP - ${h.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+      const SizedBox(height: 6),
+      Text('${h.place} • ${h.fee}', style: const TextStyle(color: Colors.grey)),
+      const SizedBox(height: 16),
+      ListTile(leading: const Icon(Icons.call, color: Colors.green), title: const Text('Call Hospital', style: TextStyle(color: Colors.white)), subtitle: Text(h.phone, style: const TextStyle(color: Colors.grey)), onTap: () {}),
+      ListTile(leading: const Icon(Icons.message, color: Colors.green), title: const Text('WhatsApp / SMS via Clinix-AI', style: TextStyle(color: Colors.white)), subtitle: const Text('Auto message: "Hello, I want to book OP for tomorrow 10 AM..."', style: TextStyle(color: Colors.grey)), onTap: () {}),
+      ListTile(leading: const Icon(Icons.email, color: Colors.blue), title: const Text('Email Hospital', style: TextStyle(color: Colors.white)), subtitle: Text(h.email, style: const TextStyle(color: Colors.grey)), onTap: () {}),
+      const SizedBox(height: 10),
+      SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF10A37F)), onPressed: () { Navigator.pop(ctx); setState(() => chats.add(ChatMessage(text: '✅ OP Request Sent to ${h.name} via Clinix-AI.\nHospital will confirm via Call / SMS. You can stay at home.', isUser: false))); }, child: const Text('Confirm OP Booking', style: TextStyle(color: Colors.white)))),
+    ])));
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('🩺 Clinix-AI', style: TextStyle(fontWeight: FontWeight.bold)), centerTitle: true, backgroundColor: const Color(0xFF0A6CFF), foregroundColor: Colors.white),
-      body: _index == 0 ? _buildDashboard() : _index == 1 ? _buildPatients() : _index == 2 ? _buildAppointments() : _buildAI(),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
-        selectedItemColor: const Color(0xFF0A6CFF),
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.dashboard), label: 'Dashboard'),
-          BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Patients'),
-          BottomNavigationBarItem(icon: Icon(Icons.calendar_today), label: 'Appointments'),
-          BottomNavigationBarItem(icon: Icon(Icons.smart_toy), label: 'AI Assistant'),
-        ],
-      ),
-      floatingActionButton: _index == 1 ? FloatingActionButton(onPressed: _addPatientDialog, backgroundColor: const Color(0xFF0A6CFF), child: const Icon(Icons.add, color: Colors.white)) : null,
-    );
-  }
-
-  Widget _buildDashboard() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(width: double.infinity, padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: const Color(0xFF0A6CFF), borderRadius: BorderRadius.circular(16)), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Welcome, Dr. Vasu Kumar', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)), SizedBox(height: 6), Text('Your Voice-First Health Companion\nNot Just Another Healthcare System', style: TextStyle(color: Colors.white70))])),
-        const SizedBox(height: 16),
-        Row(children: [Expanded(child: _statCard('Patients', '${patients.length}', Icons.people, Colors.blue)), const SizedBox(width: 12), Expanded(child: _statCard('Appointments', '${appointments.length}', Icons.calendar_today, Colors.green))]),
-        const SizedBox(height: 12),
-        Row(children: [Expanded(child: _statCard('Today', '2', Icons.today, Colors.orange)), const SizedBox(width: 12), Expanded(child: _statCard('AI Chats', '12', Icons.smart_toy, Colors.purple))]),
-        const SizedBox(height: 20),
-        const Text("Today's Appointments", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        ...appointments.map((a) => Card(child: ListTile(leading: const CircleAvatar(child: Icon(Icons.person)), title: Text(a.patientName), subtitle: Text('${a.date} • ${a.time}'), trailing: Text(a.doctor, style: const TextStyle(fontSize: 11))))),
+      appBar: AppBar(backgroundColor: const Color(0xFF0F0F0F), title: const Row(children: [CircleAvatar(backgroundColor: Color(0xFF10A37F), child: Text('C', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))), SizedBox(width: 10), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Clinix-AI', style: TextStyle(fontWeight: FontWeight.bold)), Text('Health Assistant • Online', style: TextStyle(fontSize: 11, color: Colors.green))])])),
+      body: Column(children: [
+        Expanded(child: ListView.builder(padding: const EdgeInsets.all(12), itemCount: chats.length, itemBuilder: (context, i) {
+          final c = chats[i];
+          if (c.type == 'hospital') {
+            return Column(children: [ _bubble(c), ...hospitals.map((h) => Card(color: const Color(0xFF1E1E1E), child: ListTile(title: Text(h.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), subtitle: Text('${h.place}\n${h.fee}', style: const TextStyle(color: Colors.grey)), isThreeLine: true, trailing: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF10A37F)), onPressed: () => _bookOP(h), child: const Text('Book OP', style: TextStyle(color: Colors.white))))))]);
+          }
+          return _bubble(c);
+        })),
+        // Quick Buttons
+        SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), child: Row(children: [ _chip('🏥 Nearby Hospitals', 'Show hospitals near me'), _chip('📄 Upload Report', 'I want to upload report'), _chip('💊 Medicine Info', 'Paracetamol info'), _chip('🤒 Fever', 'I have fever')])),
+        Padding(padding: const EdgeInsets.all(12), child: Row(children: [
+          IconButton(onPressed: () => _send('I want to upload report'), icon: const Icon(Icons.add), style: IconButton.styleFrom(backgroundColor: const Color(0xFF1E1E1E), foregroundColor: Colors.white)),
+          const SizedBox(width: 8),
+          Expanded(child: TextField(controller: _msgC, style: const TextStyle(color: Colors.white), decoration: InputDecoration(hintText: 'Ask anything about health...', hintStyle: const TextStyle(color: Colors.grey), filled: true, fillColor: const Color(0xFF1E1E1E), border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none)))),
+          const SizedBox(width: 8),
+          IconButton(onPressed: () => _send(_msgC.text), icon: const Icon(Icons.send), style: IconButton.styleFrom(backgroundColor: const Color(0xFF10A37F), foregroundColor: Colors.white)),
+        ])),
       ]),
     );
   }
 
-  Widget _statCard(String title, String value, IconData icon, Color color) {
-    return Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)]), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: color), const SizedBox(height: 8), Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)), Text(title, style: const TextStyle(color: Colors.grey))]));
+  Widget _bubble(ChatMessage c) {
+    return Align(alignment: c.isUser ? Alignment.centerRight : Alignment.centerLeft, child: Container(margin: const EdgeInsets.symmetric(vertical: 6), padding: const EdgeInsets.all(14), constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.85), decoration: BoxDecoration(color: c.isUser ? const Color(0xFF10A37F) : const Color(0xFF1E1E1E), borderRadius: BorderRadius.circular(16)), child: Text(c.text, style: const TextStyle(color: Colors.white, fontSize: 15))));
   }
 
-  Widget _buildPatients() {
-    return ListView.builder(padding: const EdgeInsets.all(12), itemCount: patients.length, itemBuilder: (context, i) {
-      final p = patients[i];
-      return Card(child: ListTile(leading: CircleAvatar(child: Text(p.name[0])), title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.bold)), subtitle: Text('Age: ${p.age} • ${p.phone}\nSymptom: ${p.symptom}'), isThreeLine: true, trailing: Text(p.date, style: const TextStyle(fontSize: 11))));
-    });
-  }
-
-  void _addPatientDialog() {
-    final nameC = TextEditingController(); final ageC = TextEditingController(); final phoneC = TextEditingController(); final symC = TextEditingController();
-    showDialog(context: context, builder: (ctx) => AlertDialog(title: const Text('New Patient Registration'), content: SingleChildScrollView(child: Column(children: [TextField(controller: nameC, decoration: const InputDecoration(labelText: 'Full Name')), TextField(controller: ageC, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Age')), TextField(controller: phoneC, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone')), TextField(controller: symC, decoration: const InputDecoration(labelText: 'Symptoms'))])), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')), ElevatedButton(onPressed: () { if (nameC.text.isEmpty) return; setState(() => patients.add(Patient(name: nameC.text, age: int.tryParse(ageC.text) ?? 0, phone: phoneC.text, symptom: symC.text, date: '01 Dec 2026'))); Navigator.pop(ctx); }, child: const Text('Save Patient'))]));
-  }
-
-  Widget _buildAppointments() {
-    return ListView.builder(padding: const EdgeInsets.all(12), itemCount: appointments.length, itemBuilder: (context, i) {
-      final a = appointments[i];
-      return Card(color: const Color(0xFFEAF2FF), child: ListTile(leading: const Icon(Icons.calendar_today, color: Color(0xFF0A6CFF)), title: Text(a.patientName, style: const TextStyle(fontWeight: FontWeight.bold)), subtitle: Text('${a.doctor}\n${a.date} at ${a.time}'), isThreeLine: true, trailing: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.circular(20)), child: const Text('Confirmed', style: TextStyle(color: Colors.white, fontSize: 11)))));
-    });
-  }
-
-  Widget _buildAI() {
-    final msgC = TextEditingController();
-    String result = 'Hello, I am Clinix-AI Assistant.\nTell me your symptoms - I will guide you.';
-    return StatefulBuilder(builder: (context, setState2) => Padding(padding: const EdgeInsets.all(16), child: Column(children: [Expanded(child: Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: const Color(0xFFEAF2FF), borderRadius: BorderRadius.circular(16)), child: SingleChildScrollView(child: Text(result, style: const TextStyle(fontSize: 16))))), const SizedBox(height: 12), Row(children: [Expanded(child: TextField(controller: msgC, decoration: const InputDecoration(hintText: 'Eg: Fever, Headache...', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(30)))))), const SizedBox(width: 8), IconButton(onPressed: () { final s = msgC.text.toLowerCase(); String ai = ''; if (s.contains('fever')) ai = 'For Fever:\n• Take rest, drink plenty of water\n• Monitor temperature every 4 hours\n• If fever > 3 days or >102°F, consult doctor immediately.\n\nThis is guidance only, not a diagnosis.'; else if (s.contains('headache')) ai = 'For Headache:\n• Take rest in dark room, drink water\n• Avoid mobile / screen for 1 hour\n• If severe / with vomiting, consult doctor.'; else if (s.contains('cough')) ai = 'For Cough:\n• Drink warm water, avoid cold items\n• If cough > 5 days or with blood, consult doctor.'; else if (s.isEmpty) ai = 'Please enter your symptom.'; else ai = 'Symptom noted: ${msgC.text}\n\nGeneral Guidance:\n• Take rest, stay hydrated\n• Monitor symptoms\n• Consult your doctor for proper diagnosis.\n\nClinix-AI - Because healthcare should feel human.'; setState2(() => result = ai); }, icon: const Icon(Icons.send), style: IconButton.styleFrom(backgroundColor: const Color(0xFF0A6CFF), foregroundColor: Colors.white)), IconButton(onPressed: () {}, icon: const Icon(Icons.mic), style: IconButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white))]), const SizedBox(height: 8), const Text('Clinix-AI by Rajamannar Vasu Kumar • Healthcare should feel human.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.grey))])));
+  Widget _chip(String label, String sendText) {
+    return Padding(padding: const EdgeInsets.only(right: 8), child: ActionChip(label: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12)), backgroundColor: const Color(0xFF1E1E1E), onPressed: () => _send(sendText)));
   }
 }
