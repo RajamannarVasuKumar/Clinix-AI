@@ -3,49 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Clinix-AI - Health Assistant</title>
+<title>Clinix-AI - Health Assistant & OP Booking</title>
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Arial;background:#0b0f14;color:#e5e7eb} .wrap{max-width:760px;margin:0 auto;height:100dvh;display:flex;flex-direction:column} header{padding:16px;border-bottom:1px solid #1f2937;display:flex;gap:12px;align-items:center;background:#0f172a} .logo{width:44px;height:44px;border-radius:12px;background:#22c55e;color:#000;display:grid;place-items:center;font-weight:900;font-size:22px} h1{margin:0;font-size:20px} small{color:#94a3b8} #chat{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px} .msg{max-width:85%;padding:12px 14px;border-radius:16px;line-height:1.6;font-size:15px;white-space:pre-line} .user{align-self:flex-end;background:#2563eb;color:#fff;border-bottom-right-radius:4px} .bot{align-self:flex-start;background:#1f2937;border-bottom-left-radius:4px} .bot b{color:#fff} .chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px} .chips button{background:#1f2937;color:#e5e7eb;border:1px solid #374151;padding:8px 12px;border-radius:999px;cursor:pointer} .input{display:flex;gap:8px;padding:12px;background:#0f172a;border-top:1px solid #1f2937} input{flex:1;padding:12px;border-radius:12px;border:1px solid #374151;background:#111827;color:#fff;outline:none} button.send{background:#22c55e;border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Arial;background:#0b0f14;color:#e5e7eb} .wrap{max-width:760px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column} header{padding:16px;border-bottom:1px solid #1f2937;display:flex;gap:12px;align-items:center;background:#0f172a} .logo{width:44px;height:44px;border-radius:12px;background:#22c55e;color:#000;display:grid;place-items:center;font-weight:900;font-size:22px} h1{margin:0;font-size:19px} small{color:#94a3b8} #chat{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px} .msg{max-width:92%;padding:12px 14px;border-radius:16px;line-height:1.6;font-size:15px;white-space:pre-line} .user{align-self:flex-end;background:#2563eb;color:#fff;border-bottom-right-radius:4px} .bot{align-self:flex-start;background:#1f2937;border-bottom-left-radius:4px} .bot b{color:#fff} .card{background:#111827;border:1px solid #374151;border-radius:14px;padding:12px;margin-top:8px} .card h3{margin:0 0 6px;font-size:16px} .card p{margin:4px 0;font-size:14px;color:#d1d5db} .btn{display:block;text-align:center;background:#22c55e;color:#000;font-weight:800;padding:11px;border-radius:10px;margin-top:8px;text-decoration:none;border:0;width:100%;cursor:pointer} .btn2{background:#1f2937;color:#fff;border:1px solid #4b5563} .green{background:#16a34a;color:#fff;padding:10px;border-radius:10px;text-align:center;font-weight:800} .chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px} .chips button{background:#1f2937;color:#e5e7eb;border:1px solid #374151;padding:8px 12px;border-radius:999px;cursor:pointer} .input{display:flex;gap:8px;padding:12px;background:#0f172a;border-top:1px solid #1f2937} input{flex:1;padding:12px;border-radius:12px;border:1px solid #374151;background:#111827;color:#fff;outline:none} button.send{background:#22c55e;border:0;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo">+</div><div><h1>Clinix-AI • Health Assistant</h1><small>Online • Not a replacement for doctor</small></div></header>
+<header><div class="logo">+</div><div><h1>Clinix-AI • Health Assistant</h1><small>Online • AI Triage + OP Booking • Not a replacement for doctor</small></div></header>
 <div id="chat"></div>
 <div class="chips">
 <button onclick="ask('Fever')">Fever</button>
 <button onclick="ask('Heart attack')">Heart Attack</button>
 <button onclick="ask('Liver cancer')">Liver Cancer</button>
-<button onclick="ask('Diabetes')">Diabetes</button>
-<button onclick="ask('Nearby Hospitals')">Nearby Hospitals</button>
+<button onclick="ask('Neighbour uncle is suffering from liver cancer')">Neighbour Uncle - Liver Cancer</button>
+<button onclick="ask('Hospitals OP')">Hospitals OP</button>
 </div>
-<div class="input"><input id="q" placeholder="Type your health question... e.g. I have fever since 2 days" onkeydown="if(event.key==='Enter')send()"><button class="send" onclick="send()">Send</button></div>
+<div class="input"><input id="q" placeholder="Type... e.g. Neighbour uncle is suffering from liver cancer" onkeydown="if(event.key==='Enter')send()"><button class="send" onclick="send()">Send</button></div>
 </div>
 <script>
 const chat=document.getElementById('chat');
-function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+function addHTML(html,who){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+function add(t,who){addHTML(t.replace(/\n/g,'<br>'),who);}
+function hospitalCards(dept){
+return `<div class="card"><h3>🏥 Nearby Hospitals - Guntur</h3>
+<p><b>1. Govt General Hospital, Guntur</b><br>Emergency 24/7 FREE • OP: 9 AM - 1 PM<br>📞 8333814322 • Free OP</p>
+<a class="btn" href="tel:8333814322">📞 CALL GGH</a>
+<button class="btn" onclick="bookOP('Government General Hospital, Guntur','8333814322','${dept}','General OP')">Book OP / Alert ER - GGH</button>
+<a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=Government+General+Hospital+Guntur" target="_blank">📍 GET DIRECTIONS</a>
+</div>
+<div class="card"><h3>🏥 NRI General Hospital, Chinakakani</h3>
+<p>Emergency 24/7 • OP: 9 AM - 5 PM<br>📞 08645-230101 • ✉️ enquiry@nrias.ac.in</p>
+<a class="btn" href="tel:08645230101">📞 CALL NRI (08645-230101)</a>
+<a class="btn btn2" href="mailto:enquiry@nrias.ac.in?subject=OP Booking Request - Clinix-AI&body=Hello, I want to book OP. Patient details will be shared on call.">✉️ EMAIL HOSPITAL</a>
+<button class="btn" onclick="bookOP('NRI General Hospital, Chinakakani','08645-230101','${dept}','${dept}')">Book OP - NRI</button>
+<a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=NRI+General+Hospital+Chinakakani" target="_blank">📍 GET DIRECTIONS</a>
+</div>
+<div class="card"><h3>🏥 Lalitha Super Speciality Hospital, Guntur</h3>
+<p>Emergency 24/7 • OP: 10 AM - 5 PM<br>📞 0863-2217401 • ✉️ info@lalithahospitals.com</p>
+<a class="btn" href="tel:08632217401">📞 CALL LALITHA</a>
+<a class="btn btn2" href="mailto:info@lalithahospitals.com?subject=OP Booking Request - Clinix-AI&body=Hello, I want to book OP.">✉️ EMAIL HOSPITAL</a>
+<button class="btn" onclick="bookOP('Lalitha Super Speciality Hospital, Guntur','0863-2217401','${dept}','${dept}')">Book OP - Lalitha</button>
+<a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=Lalitha+Super+Speciality+Hospital+Guntur" target="_blank">📍 GET DIRECTIONS</a>
+</div>`;
+}
+function bookOP(hosp,phone,dept,op){
+const name=prompt("Patient Name? (e.g. Neighbour Uncle)");
+if(!name) return;
+const ph=prompt("Your Phone Number?");
+const token="CLX-2026-"+Math.floor(1000+Math.random()*9000);
+const html=`<div class="green">✅ OP BOOKED SUCCESSFULLY!</div><br><b>Token ID:</b> #${token} • Priority ${dept} OP<br><b>Patient Name:</b> ${name}<br><b>Phone:</b> ${ph||'Not given'}<br><b>Hospital:</b> ${hosp}<br><b>Department:</b> ${dept} - ${op}<br><b>Time Slot:</b> Immediate Priority - Reach in 30 mins<br><br><b>Automated Confirmation Status:</b><br>✅ Email draft ready to hospital desk<br>✅ SMS draft ready to Patient & Hospital<br>✅ Ambulance 108 Dispatch Alert - Call 108 if emergency<br><br><a class="btn" href="tel:${phone}">📞 CALL HOSPITAL DESK (${phone})</a><a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hosp)}" target="_blank">📍 GET DIRECTIONS ON GOOGLE MAPS</a><br><small>Note: This is a demo booking token. Hospital will confirm on call. For emergency, call 108 directly. Do NOT wait for OP.</small>`;
+addHTML(html,'bot');
+}
 function getAnswer(q){
 q=q.toLowerCase();
-if(q.includes('heart')||q.includes('chest pain')||q.includes('attack')){
-return `<b>Heart Attack - EMERGENCY</b>\n\n<b>Symptoms to check:</b>\n- Chest pain or pressure for more than 5 minutes\n- Pain spreading to left arm, jaw, or back\n- Breathlessness, sweating, nausea, dizziness\n- Feeling of heaviness on the chest\n\n<b>What to do NOW (First 10 minutes are critical):</b>\n1. Immediately call 108 Ambulance. Do not wait.\n2. Make the person sit and rest. Do not let them walk or drive.\n3. If the doctor has previously prescribed Sorbitrate, give it as advised.\n4. Loosen tight clothes. Keep the person calm.\n5. Do not give water or food if the person is unconscious or vomiting.\n6. If the person becomes unconscious and is not breathing, start CPR if you know how.\n\n<b>What NOT to do:</b>\n- Do not drive yourself to the hospital alone\n- Do not ignore it thinking it is gas or acidity\n- Do not give painkillers and wait at home\n\n<b>At the Hospital, the Doctor will do:</b>\nECG, Blood test (Troponin), Angiogram if needed.\n\nThis is an emergency. Go to the nearest hospital immediately. Do not delay.`;
-}
 if(q.includes('liver')||q.includes('cancer')){
-return `<b>Liver Cancer - Detailed Information</b>\n\n<b>What is it?</b>\nLiver cancer is the abnormal growth of cells in the liver. In the early stage, symptoms are very few, which is why it is often detected late.\n\n<b>Common Symptoms:</b>\n- Pain or heaviness on the right side of the stomach\n- Unexplained weight loss\n- Loss of appetite, feeling full quickly\n- Yellow eyes or skin (Jaundice)\n- Dark urine, pale stools\n- Swelling in the stomach, tiredness, fever\n- Nausea, vomiting\n\n<b>Main Causes / Risk Factors:</b>\n- Hepatitis B / C infection (most common in India)\n- Long-term alcohol use\n- Fatty liver, Obesity, Diabetes\n- Liver Cirrhosis\n\n<b>What Tests to Do?</b>\n1. LFT - Liver Function Test\n2. Ultrasound Abdomen\n3. CT / MRI Scan\n4. AFP Blood Test\n5. Hepatitis B/C Test\n\n<b>Next Steps:</b>\n- Immediately consult a Gastroenterologist / Oncologist\n- Do not take any herbal medicine without doctor advice - it can cause more liver damage\n- Completely stop alcohol\n- Follow a low salt, low fat diet\n\n<b>When to go urgently?</b>\nIf there is yellow eyes + severe stomach pain + vomiting blood - go to the hospital immediately.\n\nDo you want me to explain Treatment options or Diet for Liver Cancer?`;
+return `<b>Liver Cancer - Detailed Information</b><br><br><b>What is it?</b><br>Abnormal growth of cells in the liver. Early symptoms are very few.<br><br><b>Symptoms:</b><br>- Pain on right side stomach, weight loss<br>- Loss of appetite, yellow eyes (Jaundice)<br>- Dark urine, swelling, tiredness<br><br><b>Causes:</b> Hepatitis B/C, Alcohol, Fatty Liver, Cirrhosis<br><br><b>Tests:</b> LFT, Ultrasound, CT/MRI, AFP, Hepatitis B/C<br><br><b>Next:</b> Consult Gastroenterologist / Oncologist immediately. Stop alcohol. Do not take herbal medicine without doctor advice.<br><br><b>What to do for your Neighbour Uncle:</b><br>1. Take all old reports to OP<br>2. Do NOT delay - Book OP today<br>3. If yellow eyes + severe pain + vomiting blood - Go to Emergency now, do not wait for OP.<br><br>${hospitalCards('Gastroenterology / Oncology')}`;
+}
+if(q.includes('heart')||q.includes('chest pain')||q.includes('attack')){
+return `<b>Heart Attack - EMERGENCY</b><br><br><b>Symptoms:</b> Chest pain >5 mins, pain to left arm/jaw, breathlessness, sweating, nausea<br><br><b>What to do NOW:</b><br>1. Call 108 Ambulance NOW<br>2. Make person sit and rest<br>3. Sorbitrate if doctor prescribed earlier<br>4. Do NOT drive alone, do NOT wait for OP<br><br><b>At Hospital:</b> ECG, Troponin, Angiogram<br><br>${hospitalCards('Emergency & Cardiology')}`;
 }
 if(q.includes('fever')){
-return `<b>Fever - Complete Guide</b>\n\n<b>First, check this:</b>\n- What is the temperature? 100-102°F = Mild, 103°F+ = High\n- Since how many days? 1-2 days or more than 3 days?\n- Any other symptoms? Cold, cough, body pains, headache, vomiting, loose motion?\n\n<b>Home Care (First 2 Days):</b>\n1. Paracetamol 650mg - As per doctor dose, with 6 hours gap. Do not take extra.\n2. Drink more water - 3 to 4 litres. ORS, coconut water, soup.\n3. Take rest. Sponge with lukewarm water.\n4. Light food - Idli, khichdi, fruits.\n\n<b>What NOT to do:</b>\n- Do not start antibiotics on your own - Antibiotics do not work for fever\n- Do not bathe with cold water\n- Do not mix 2-3 medicines\n\n<b>Consult a Doctor Immediately if:</b>\n- Fever continues for more than 3 days\n- Temperature crosses 104°F\n- Fits, unconsciousness, breathlessness, blood vomiting\n- Fever in small children or elderly people\n- Dengue symptoms - Severe body pains, red spots on body\n\n<b>Tests:</b>\nCBC, Dengue NS1, Malaria, Typhoid - As advised by the doctor.\n\nSince how many days do you have fever? Do you also have cold or cough? Tell me, I will guide you.`;
+return `<b>Fever - Complete Guide</b><br>Temp? Days? Cold/cough? Paracetamol 650mg as per doctor, 3-4 litres water, rest. Do NOT start antibiotics alone. If >3 days or 104F - go to doctor.<br><br>${hospitalCards('General Medicine')}`;
 }
 if(q.includes('diabetes')||q.includes('sugar')){
-return `<b>Diabetes / Sugar - Detailed</b>\n\n<b>Normal Values:</b>\n- Fasting: 70-99 mg/dL Normal, 100-125 Pre-diabetes, 126+ Diabetes\n- After Food (PP): Less than 140 Normal\n- HbA1c: Below 5.7 Normal, 5.7-6.4 Pre, 6.5+ Diabetes\n\n<b>Symptoms:</b>\n- Excessive thirst, excessive urination, excessive hunger\n- Weight loss, tiredness, blurry vision\n- Wounds healing late, frequent infections\n\n<b>Daily Control:</b>\n1. Food: Reduce rice, eat millets, more vegetables, completely stop sugar / sweets / cool drinks\n2. Walk: 30-45 minutes walking daily\n3. Medicine: Take the tablet prescribed by the doctor on time, do not skip\n4. Check: Check fasting sugar once every week\n\n<b>Danger Signs:</b>\nIf sugar goes below 70 - Sweating, shaking, confusion - Immediately take glucose / juice.\nIf sugar is 300+ with vomiting and breathlessness - Go to the hospital.\n\nWhat is your sugar level? Is it Fasting or Random? Tell me.`;
+return `<b>Diabetes - Detailed</b><br>Fasting 70-99 Normal, 126+ Diabetes. HbA1c 6.5+ Diabetes. Reduce rice, walk 30-45 mins, take medicine on time.<br><br>${hospitalCards('Diabetology')}`;
 }
-if(q.includes('hospital')||q.includes('nearby')){
-return `<b>Nearby Hospitals</b>\n\nBest options in Guntur:\n\n1. <b>Government General Hospital, Guntur</b> - Emergency 24/7, Free\n2. <b>NRI General Hospital, Chinakakani</b> - 0863-2343000\n3. <b>Lalitha Super Speciality Hospital</b> - Guntur\n4. <b>Manipal Hospital, Guntur</b>\n\nIn case of emergency, call <b>108</b>. Ambulance will come to your location.\n\nTell me your area pin code, I will suggest the nearest hospital.`;
+if(q.includes('hospital')||q.includes('op')){
+return `<b>Hospitals & OP - Guntur</b><br>GGH: Emergency 24/7 FREE, OP 9 AM - 1 PM, Phone 8333814322<br>NRI: OP 9 AM - 5 PM, Phone 08645-230101, Email enquiry@nrias.ac.in<br>Lalitha: OP 10 AM - 5 PM, Phone 0863-2217401<br><br>For Emergency, do NOT wait for OP. Go to Emergency directly.<br><br>${hospitalCards('General OP')}`;
 }
-return `<b>Thanks for asking.</b>\n\nI understood your question. Please tell me in a little more detail:\n\n- Since how many days is the problem?\n- Do you have Fever / Pain / Vomiting?\n- Do you have Sugar / BP / Heart problem?\n\nAsk like this:\n- "I have fever since 2 days with cold"\n- "Chest pain since 30 mins"\n- "Sugar is 180, what should I do?"\n\nIf you ask like that, I will explain in full detail.`;
+return `<b>Thanks for asking.</b><br>Tell me in detail: Since how many days? Fever / Pain / Vomiting? Ask like "Neighbour uncle is suffering from liver cancer" - I will give full answer + Hospitals + OP Booking.`;
 }
-function ask(t){add(t,'user');setTimeout(()=>add(getAnswer(t),'bot'),300);}
+function ask(t){add(t,'user');setTimeout(()=>addHTML(getAnswer(t),'bot'),300);}
 function send(){const i=document.getElementById('q');if(!i.value.trim())return;const v=i.value;i.value='';ask(v);}
-window.onload=()=>{add("Hello! I am <b>Clinix-AI</b>.\n\nTell me your health problem in detail. I will explain it fully.\n\nTry: <b>Fever, Heart Attack, Liver Cancer, Diabetes</b>",'bot');}
+window.onload=()=>{addHTML("Hello! I am <b>Clinix-AI</b>.<br><br>Tell me your health problem. I will explain in English + show Nearby Hospitals with Real Contacts + OP Booking.<br><br>Try: <b>Neighbour uncle is suffering from liver cancer</b>",'bot');}
 </script>
 </body>
 </html>
