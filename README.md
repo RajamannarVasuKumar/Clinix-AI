@@ -1,41 +1,22 @@
 # Clinix-AI 🩺
+**Your Personal AI Health Assistant**
 
-🚀 **Live Demo:** https://rajamannarvasukumar.github.io/Clinix-AI/
+Ask anything about health, upload Reports & X-Rays, get Medicine info, and find hospitals near you & Book OP from home.
 
-> Your Voice-First Health Companion — Not Just Another Healthcare System.
+### 🔴 Live Demo
+https://rajamannarvasukumar.github.io/Clinix-AI/web-demo/
 
-Clinix-AI is an AI-powered Health Companion that stays beside doctors and patients like a trusted third person at home. It listens, understands, and helps — in your own language.
-
-### ✨ Why Clinix-AI?
-
-Most healthcare apps feel like boring hospital software. Clinix-AI feels like a human companion.
-
-- **🎙️ Voice-First:** Just speak. No typing, no complex forms.
-- **🤖 AI Health Assistant:** Smart symptom guidance, medicine reminders & follow-ups.
-- **📅 Smart Clinic:** Appointments, patient records & prescriptions in one place.
-- **🌍 Made for Everyone:** Works for rural clinics to modern hospitals.
-- **🔒 Private & Secure:** Your health data stays yours. Powered by Firebase.
-
-### 🚀 Features
-
-- Patient Records Management
-- Appointment Scheduling
-- AI Prescription Assistant
-- Voice-based Patient Intake
-- Doctor Dashboard
-- Medicine & Follow-up Reminders
+### ✨ Features
+- Black ChatGPT-style Chat UI with Chat History
+- Health Q&A with Diagrams - Explained in simple language
+- Report & X-Ray Upload - Simple explanation in Telugu + English
+- Medicine Info - Use, Dose, Side Effects
+- Nearby Hospitals + OP Booking - Book OP via Call / WhatsApp / Email directly through Clinix-AI
 
 ### 🛠️ Tech Stack
+Flutter, Dart, HTML / CSS / JS
 
-- **Frontend:** Flutter / React Native
-- **Backend:** Firebase Firestore
-- **AI:** Google Gemini / OpenAI
-- **Auth:** Firebase Authentication
+### ⚠️ Disclaimer
+Clinix-AI provides health information only, not a diagnosis. Always consult a doctor.
 
-### 📦 Getting Started
-
-```bash
-git clone https://github.com/RajamannarVasuKumar/Clinix-AI.git
-cd Clinix-AI
-flutter pub get
-flutter run
+Built by Rajamannar Vasu Kumar
