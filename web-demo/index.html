@@ -1,131 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Clinix-AI | Your Voice-First Health Companion</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinix-AI - Your Personal Health Assistant</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
-  body{background:#f7f8fa;color:#111;display:flex;flex-direction:column;height:100vh}
-  header{background:#fff;border-bottom:1px solid #e5e7eb;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
-  .logo{font-weight:800;font-size:20px} .logo span{color:#0ea5e9}
-  .badge{background:#dcfce7;color:#166534;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:600}
-  #chat{flex:1;overflow-y:auto;padding:20px;max-width:800px;width:100%;margin:0 auto}
-  .msg{max-width:80%;padding:12px 16px;border-radius:18px;margin-bottom:8px;line-height:1.5;font-size:15px;white-space:pre-wrap}
-  .ai{background:#fff;border:1px solid #e5e7eb;border-radius:18px 18px 18px 4px}
-  .user{background:#0ea5e9;color:#fff;margin-left:auto;border-radius:18px 18px 4px 18px}
-  .meta{font-size:11px;color:#888;margin-bottom:12px}
-  .suggest{display:flex;gap:8px;flex-wrap:wrap;max-width:800px;margin:0 auto;padding:0 20px 10px}
-  .suggest button{background:#fff;border:1px solid #e5e7eb;padding:8px 12px;border-radius:20px;cursor:pointer;font-size:13px}
-  .inputBar{max-width:800px;width:100%;margin:0 auto;padding:12px 20px 10px;display:flex;gap:10px;align-items:center}
-  .inputWrap{flex:1;display:flex;background:#fff;border:1px solid #ddd;border-radius:30px;padding:6px 6px 6px 16px;align-items:center}
-  input{flex:1;border:0;outline:0;font-size:15px}
-  .mic,.send{border:0;width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:18px}
-  .mic{background:#fef3c7} .send{background:#0ea5e9;color:#fff}
-  .doctorBtn{background:#111;color:#fff;border:0;padding:10px 14px;border-radius:20px;cursor:pointer;font-size:13px;margin:0 auto 8px;display:block}
-  .disclaimer{text-align:center;font-size:11px;color:#888;padding:0 16px 12px}
-</style>
-<script type="importmap">
-{ "imports": { "firebase/app": "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js", "firebase/ai": "https://www.gstatic.com/firebasejs/11.0.1/firebase-ai.js" } }
-</script>
-</head>
-<body>
-<header>
-  <div class="logo">Clinix-AI <span>🩺</span></div>
-  <div class="badge">● Hybrid AI • Private • English</div>
-</header>
+*{box-sizing:border-box}body{margin:0;background:#0f0f0f;color:#fff;font-family:system-ui,Arial}
+header{padding:14px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #222;position:sticky;top:0;background:#0f0f0f}
+.logo{width:38px;height:38px;border-radius:50%;background:#10a37f;display:flex;align-items:center;justify-content:center;font-weight:800}
+small{color:#4ade80}#chat{padding:16px;max-width:800px;margin:0 auto;padding-bottom:120px}
+.msg{max-width:85%;padding:13px 15px;border-radius:16px;margin:10px 0;line-height:1.55;font-size:15px;white-space:pre-wrap}
+.ai{background:#1e1e1e}.user{background:#10a37f;margin-left:auto}
+.hcard{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:14px;margin:10px 0}
+.hcard b{font-size:16px}.hcard span{color:#aaa;font-size:13px}
+button{border:0;cursor:pointer}.book{background:#10a37f;color:#fff;padding:10px 16px;border-radius:20px;font-weight:700;margin-top:10px;width:100%}
+.chip{background:#1e1e1e;color:#fff;padding:8px 12px;border-radius:20px;margin-right:8px;font-size:13px;border:1px solid #333}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#0f0f0f;padding:12px;border-top:1px solid #222}
+.row{max-width:800px;margin:0 auto;display:flex;gap:8px}
+input{flex:1;background:#1e1e1e;border:0;color:#fff;padding:13px 16px;border-radius:30px;outline:none}
+.send{background:#10a37f;color:#fff;width:48px;height:48px;border-radius:50%;font-size:18px}
+.diagram{background:#0a2a22;border:1px solid #10a37f;padding:12px;border-radius:12px;margin-top:10px}
+a{color:#4ade80}
+</style></head><body>
+<header><div class="logo">C</div><div><b>Clinix-AI</b><br><small>● Health Assistant • Online</small></div></header>
 <div id="chat"></div>
-<div class="suggest">
-  <button onclick="quickAsk(this)">🤒 I have fever for 2 days</button>
-  <button onclick="quickAsk(this)">💊 Medicine reminder</button>
-  <button onclick="quickAsk(this)">📋 Prepare Doctor Report</button>
-</div>
-<button class="doctorBtn" onclick="doctorReport()">📄 Generate Doctor Handover Report</button>
-<div class="inputBar">
-  <div class="inputWrap">
-    <input id="input" placeholder="Ask Clinix-AI anything about your health..." onkeydown="if(event.key==='Enter') sendMsg()">
-    <button class="mic" onclick="startVoice()">🎙️</button>
-  </div>
-  <button class="send" onclick="sendMsg()">➤</button>
-</div>
-<div class="disclaimer">Clinix-AI is a health companion, not a doctor. For emergencies, call emergency services. Symptoms are processed on-device first for privacy.</div>
-<script type="module">
-  import { initializeApp } from "firebase/app";
-  import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from "firebase/ai";
-  const firebaseConfig = {
-    apiKey: "AIzaSyAjrY1vZ7HlI6Bc90ojaUYH3oDk8ZL2Wg0",
-    authDomain: "clinix-ai-9a63c.firebaseapp.com",
-    projectId: "clinix-ai-9a63c",
-    storageBucket: "clinix-ai-9a63c.firebasestorage.app",
-    messagingSenderId: "299275374049",
-    appId: "1:299275374049:web:d81a5864ca8009b243d6a0"
-  };
-  let aiModel = null;
-  let deviceReady = false;
-  let hybridMode = "Hybrid Mode - Firebase AI Logic (On-device Nano -> Cloud Gemini)";
-  try {
-    const firebaseApp = initializeApp(firebaseConfig);
-    const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
-    aiModel = getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE, inCloudParams: { model: "gemini-2.5-flash-lite", generationConfig: { temperature: 0.7 } } });
-  } catch(e){ hybridMode = "Demo Mode - Local Intelligence"; console.log(e); }
-  window.chatHistory = [];
-  const systemPrompt = "You are Clinix-AI, a warm, professional, international health companion in English only. You are NOT a doctor. Always ask 1 follow-up question, be empathetic, give safe general guidance, suggest seeing a doctor if red flags, never give a definitive diagnosis. Keep answer short and clear in English.";
-  function addMsg(role, text){
-    const chat = document.getElementById('chat');
-    const div = document.createElement('div');
-    div.className = 'msg ' + role;
-    div.textContent = text;
-    chat.appendChild(div);
-    if(role==='ai'){
-      const meta = document.createElement('div');
-      meta.className = 'meta';
-      meta.textContent = hybridMode + ' • ' + new Date().toLocaleTimeString();
-      chat.appendChild(meta);
-    }
-    chat.scrollTop = chat.scrollHeight;
-    return div;
-  }
-  function localBrain(q){
-    q = q.toLowerCase();
-    if(q.includes('fever')) return "I understand, fever for 2 days can be tiring.\n\nQuick check:\n1. What is your temperature? Is it above 100°F?\n2. Do you have cold, cough, or body pain?\n\nFor now: Drink plenty of water, rest, and avoid self-medication. If temp is above 102°F, you have breathing difficulty, or fever lasts more than 3 days - please see a doctor today.";
-    if(q.includes('head')) return "Headache can be caused by lack of sleep, dehydration, or stress.\n1. When did it start?\n2. How was your sleep?\n\nTry: Drink water, rest for 20 minutes, and avoid screens. If you have severe pain, vomiting, or vision problems, see a doctor immediately.";
-    if(q.includes('medicine') || q.includes('tablet') || q.includes('reminder')) return "Medicine Reminder set ✅\n\nMorning 9 AM - Tablet\nNight 9 PM - Tablet\n\nI will ask you again tomorrow morning - 'Did you take your tablet?'";
-    if(q.includes('doctor') || q.includes('report')) return "To create a Doctor Handover Report, please click the 'Generate Doctor Handover Report' button below. Your full chat will become a clean report.";
-    return "Thank you for sharing. I am listening.\n\nCould you tell me a bit more clearly?\n1. Since when do you have this problem?\n2. Do you have any pain, fever, or cough?\n\nBased on your answer, I will suggest the next step and prepare a report for your doctor.";
-  }
-  window.sendMsg = async function(){
-    const inp = document.getElementById('input');
-    const text = inp.value.trim();
-    if(!text) return;
-    addMsg('user', text);
-    window.chatHistory.push("User: " + text);
-    inp.value = '';
-    const loadingEl = addMsg('ai', 'Clinix-AI is thinking...');
-    let reply = "";
-    try{
-      if(aiModel){
-        if(!deviceReady){ try{ await aiModel.initializeDeviceModel(); deviceReady = true; }catch(e){} }
-        const result = await aiModel.generateContent(systemPrompt + "\n\nUser: " + text);
-        reply = result.response.text();
-      } else { await new Promise(r=>setTimeout(r, 800)); reply = localBrain(text); }
-    }catch(e){ reply = localBrain(text); }
-    loadingEl.textContent = reply;
-    window.chatHistory.push("Clinix-AI: " + reply);
-    try{ const u = new SpeechSynthesisUtterance(reply.slice(0,300)); u.lang = 'en-US'; speechSynthesis.speak(u); }catch(e){}
-  }
-  window.quickAsk = function(btn){ document.getElementById('input').value = btn.textContent.replace(/^[🤒💊📋]\s/,''); sendMsg(); }
-  window.startVoice = function(){
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if(!SR){ alert('Voice not supported, please type.'); return; }
-    const rec = new SR(); rec.lang = 'en-US';
-    rec.onresult = e => { document.getElementById('input').value = e.results[0][0].transcript; sendMsg(); };
-    rec.start();
-  }
-  window.doctorReport = function(){
-    const report = "=== CLINIX-AI DOCTOR HANDOVER REPORT ===\nPatient Chat Summary:\n" + window.chatHistory.join("\n") + "\n\nAI Note: Companion summary, not a diagnosis. Please verify clinically.\nGenerated: " + new Date().toLocaleString() + "\nMode: " + hybridMode;
-    addMsg('ai', report);
-  }
-  addMsg('ai', "Hello! I am Clinix-AI 🩺\n\nYour Voice-First Health Companion.\n\nJust speak or type - like 'I have fever for 2 days' - I will listen, ask the right questions, and prepare a clean report for your doctor.\n\nYour data stays private - symptoms are processed on-device first with Hybrid AI.");
-</script>
-</body>
-</html>
+<div class="bar"><div style="max-width:800px;margin:0 auto;display:flex;gap:8px;overflow:auto;padding-bottom:8px">
+<button class="chip" onclick="ask('Show hospitals near me')">🏥 Nearby Hospitals</button>
+<button class="chip" onclick="ask('I want to upload report')">📄 Upload Report</button>
+<button class="chip" onclick="ask('Paracetamol info')">💊 Medicine Info</button>
+<button class="chip" onclick="ask('I have fever')">🤒 Fever</button></div>
+<div class="row"><label style="background:#1e1e1e;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer">+<input type="file" id="file" accept="image/*" hidden onchange="upload()"></label>
+<input id="inp" placeholder="Ask anything about health..." onkeydown="if(event.key==='Enter')send()"><button class="send" onclick="send()">➤</button></div></div>
+
+<script>
+const chat=document.getElementById('chat');
+function add(t,cls='ai'){let d=document.createElement('div');d.className='msg '+cls;d.innerHTML=t;chat.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d}
+add('Hello, I am <b>Clinix-AI 🩺</b><br>Your Personal Health Assistant.<br><br>Ask anything about health, upload Reports / X-Rays, check Medicines, or find Hospitals near you & Book OP from home.');
+const hospitals=[
+{name:'KIMS Hospital, Ongole',place:'Ongole • 2.5 km',fee:'OP Fee: ₹200',phone:'919876543210',email:'op@kimsongole.com'},
+{name:'Ramesh Hospitals, Ongole',place:'Ongole • 4 km',fee:'OP Fee: ₹300',phone:'919123456780',email:'appointments@ramesh.com'},
+{name:'Govt. Hospital, Podile',place:'Podile • 0.8 km',fee:'OP Fee: FREE',phone:'919876543211',email:'podile.govt@ap.gov.in'}];
+function showHospitals(){
+add('Here are affordable & best hospitals near you (Podile / Ongole). Tap <b>Book OP</b> to book directly through Clinix-AI.');
+hospitals.forEach(h=>{
+let d=document.createElement('div');d.className='hcard';
+d.innerHTML=`<b>${h.name}</b><br><span>${h.place} • ${h.fee}</span><br><br>
+<a href="tel:+${h.phone}">📞 Call</a> &nbsp; <a href="https://wa.me/${h.phone}?text=${encodeURIComponent('Hello, I am from Podile. I want to book OP for tomorrow 10 AM through Clinix-AI. Please confirm.')}" target="_blank">💬 WhatsApp</a> &nbsp; <a href="mailto:${h.email}?subject=${encodeURIComponent('OP Booking via Clinix-AI')}&body=${encodeURIComponent('Hello, I want to book OP for Fever consultation tomorrow 10 AM. Name: Vasu, Place: Podile. Please confirm.') }">📧 Email</a>
+<button class="book" onclick="this.innerHTML='✅ OP Request Sent - Hospital will confirm via Call / SMS'">Book OP via Clinix-AI</button>`;
+chat.appendChild(d);});
+}
+function reply(q){
+let s=q.toLowerCase();
+if(s.includes('hospital')||s.includes('op')||s.includes('doctor')) showHospitals();
+else if(s.includes('paracetamol')||s.includes('medicine')||s.includes('tablet')) add('💊 <b>Paracetamol (Dolo 650)</b><br><br><b>Use:</b> Fever & Body Pain<br><b>Dose:</b> 1 tablet after food, max 3 per day<br><b>Side Effects:</b> Rare - Nausea if taken empty stomach<br><br>⚠️ Info only, not a prescription.');
+else if(s.includes('fever')) add('🤒 <b>Fever - What happens in body?</b><div class="diagram">🌡️ Body Temp ↑ → 🛡️ Immune System Active → 🤒 Fever<br><br>This is your body fighting infection.</div><br>• Take rest, drink plenty of water<br>• Monitor temp every 4 hours<br>• If > 102°F for 3 days, Book OP below.<br><button class="book" onclick="showHospitals()">🏥 Book OP Now</button>');
+else if(s.includes('report')||s.includes('x-ray')||s.includes('xray')||s.includes('upload')) add('📄 <b>Upload your Report / X-Ray</b> using the <b>+</b> button below.<br>I will explain it in simple Telugu + English.<br><br>Try uploading any photo now!');
+else add(`Got it: "<b>${q}</b>"<br><br>General Guidance:<br>• Take rest, stay hydrated<br>• If symptoms increase, Book OP.<br><br>Ask me about Fever, Medicine, Report, or Hospitals.`);
+}
+function ask(t){add(t,'user');reply(t)}
+function send(){let v=document.getElementById('inp').value.trim();if(!v)return;document.getElementById('inp').value='';ask(v)}
+function upload(){let f=document.getElementById('file').files[0];if(!f)return;let r=new FileReader();r.onload=e=>{add(`<img src="${e.target.result}" style="width:100%;border-radius:12px">`,'user');setTimeout(()=>add('📄 <b>Report Analyzed (Demo)</b><br><br>• Report is clear, no major abnormality detected in this preview.<br>• Values look within normal range.<br>• Drink water, take rest.<br><br>⚠️ For full confirmation, please Book OP & show to doctor.<br><button class="book" onclick="showHospitals()">🏥 Book OP with Doctor</button>'),600)};r.readAsDataURL(f)}
+</script></body></html>
