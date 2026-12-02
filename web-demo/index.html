@@ -67,16 +67,16 @@ alert('GGH ki email ledu. Please Call 8333814322 to confirm Token '+token);
 function getAnswer(q){
 q=q.toLowerCase();
 if(q.includes('treatment')||q.includes('cure')||q.includes('medicine')){
-if(lastTopic==='liver'){
+if(q.includes('liver')||q.includes('cancer')||lastTopic==='liver'){
 return `<b>Liver Cancer - Treatment Options (Moderate Guide)</b><br><br><b>1. Surgery:</b> If cancer is small and in one part, doctor removes that part of liver.<br><b>2. Liver Transplant:</b> In some cases, full liver is replaced. Needs donor + long waiting.<br><b>3. Chemotherapy / Targeted Therapy:</b> Medicines to kill cancer cells or stop growth. Tablets like Sorafenib are used in advanced stage.<br><b>4. Ablation / TACE:</b> Heat or injection to destroy tumour without big surgery.<br><b>5. Supportive Care:</b> Stop alcohol, low-salt diet, protein control, regular LFT tests.<br><br><b>Cost Idea:</b> Govt schemes - Aarogyasri / Ayushman Bharat can help in GGH & NRI. Take all reports to OP.<br><br><b>Do NOT take:</b> Herbal / Ayurvedic medicine without Oncologist permission. It can damage liver more.<br><br>${hospitalCards('Gastroenterology / Oncology')}`;
 }
-if(lastTopic==='heart'){
+if(q.includes('heart')||q.includes('chest')||lastTopic==='heart'){
 return `<b>Heart Attack - Treatment in Hospital</b><br><br>1. <b>ECG + Blood Test (Troponin)</b> to confirm.<br>2. <b>Clot-busting Injection</b> or <b>Angioplasty (Stent)</b> - to open blocked artery. Golden time is first 90 mins.<br>3. <b>Bypass Surgery</b> - if many blockages.<br>4. <b>After Care:</b> BP, Sugar control, no smoking, walk daily, medicines for lifetime - do not stop without doctor.<br><br>${hospitalCards('Emergency & Cardiology')}`;
 }
-if(lastTopic==='fever'){
-return `<b>Fever - Treatment</b><br><br>1. Paracetamol 650mg after food as per doctor.<br>2. 3-4 litres water, ORS, light food.<br>3. Do NOT start antibiotics alone.<br>4. If fever >3 days, Dengue / Typhoid / Malaria test needed.<br><br>${hospitalCards('General Medicine')}`;
+if(q.includes('fever')||q.includes('typhoid')||q.includes('dengue')||lastTopic==='fever'){
+return `<b>Fever - Treatment</b><br><br>1. Paracetamol 650mg after food as per doctor.<br>2. 3-4 litres water, ORS, light food.<br>3. Do NOT start antibiotics alone.<br>4. If fever >3 days, Dengue / Typhoid / Malaria test needed.<br>5. Typhoid - Widal / Blood Culture test, antibiotics only as per doctor, full rest 7-10 days.<br><br>${hospitalCards('General Medicine')}`;
 }
-if(lastTopic==='diabetes'){
+if(q.includes('diabetes')||q.includes('sugar')||lastTopic==='diabetes'){
 return `<b>Diabetes - Treatment</b><br><br>1. Tablets - Metformin as per doctor. Some need Insulin injection.<br>2. Diet - Less rice, more vegetables, no sugar drinks.<br>3. Walk 30-45 mins daily.<br>4. Check HbA1c every 3 months. Foot care is very important.<br><br>${hospitalCards('Diabetology')}`;
 }
 return `<b>Treatment Options</b><br>Tell me for which disease? Example: "Liver cancer treatment options"<br><br>${hospitalCards('General OP')}`;
@@ -89,8 +89,11 @@ if(q.includes('heart')||q.includes('chest pain')||q.includes('attack')){
 lastTopic='heart';
 return `<b>Heart Attack - EMERGENCY - Moderate Guide</b><br><br><b>How to Identify:</b><br>- Chest pain / pressure for more than 5 mins, not going away<br>- Pain spreading to left arm, jaw, back, stomach<br>- Breathlessness, heavy sweating, nausea, dizziness<br>- Some people, especially diabetic, get only breathlessness without chest pain<br><br><b>What to do NOW (First 10 mins are Golden):</b><br>1. Call 108 Ambulance NOW - Do NOT wait<br>2. Make person sit and rest, loosen tight clothes<br>3. If doctor gave Sorbitrate earlier, keep under tongue as told<br>4. Do NOT drive alone, do NOT give water / food if unconscious<br>5. If person stops breathing and you know CPR, start CPR<br><br><b>At Hospital They Will Do:</b><br>ECG in 10 mins, Troponin blood test, Angiogram, Stent or Injection to open block.<br><br><b>After Attack - Prevention:</b><br>No smoking, less salt / oil, BP + Sugar control, daily walk after doctor permission.<br><br>${hospitalCards('Emergency & Cardiology')}`;
 }
-if(q.includes('fever')){
+if(q.includes('fever')||q.includes('typhoid')||q.includes('dengue')){
 lastTopic='fever';
+if(q.includes('typhoid')){
+return `<b>Typhoid Fever - Moderate Detailed Guide</b><br><br><b>What is it?</b><br>Typhoid is a bacterial infection caused by Salmonella Typhi, spreads through contaminated water / food. Very common in India during rainy season.<br><br><b>Main Symptoms:</b><br>- High fever that increases day by day, 103-104F<br>- Headache, stomach pain, constipation or loose motions<br>- Loss of appetite, weakness, rose spots on stomach in some cases<br>- Fever for more than 5-7 days without cold / cough<br><br><b>Tests Needed:</b><br>- Widal Test, Blood Culture (Best test)<br>- CBC Blood Test<br><br><b>Home Care + Treatment:</b><br>1. Antibiotics only as per doctor - Do NOT start alone. Full course 7-14 days must be completed.<br>2. Paracetamol for fever, 3-4 litres boiled water, ORS<br>3. Light food - Rice porridge, boiled vegetables, no spicy / outside food<br>4. Full rest 7-10 days, no school / work<br><br><b>Danger Signs - Go to Hospital:</b><br>Severe stomach pain, vomiting blood, unconscious, fever not reducing after 3 days of medicine.<br><br><b>Prevention:</b> Drink only boiled / filtered water, wash hands, avoid street food.<br><br>${hospitalCards('General Medicine')}`;
+}
 return `<b>Fever - Moderate Complete Guide</b><br><br><b>Common Causes:</b> Viral fever, Cold, Dengue, Typhoid, Malaria, Urine infection.<br><br><b>Home Care:</b><br>- Paracetamol 650mg after food as per doctor, not more than 3-4 times a day<br>- 3-4 litres water, ORS, coconut water<br>- Wet cloth on forehead if temp is very high<br>- Full rest, light food like rice porridge<br><br><b>Do NOT Do:</b><br>- Do NOT start antibiotics / injection alone<br>- Do NOT take 2-3 paracetamol tablets together<br>- Do NOT cover with thick blanket<br><br><b>Go to Doctor Immediately If:</b><br>- Fever >3 days, or 104F+, or fits / unconscious<br>- Rashes, bleeding gums, severe headache, vomiting<br>- Child below 5 years or old person above 65<br><br>${hospitalCards('General Medicine')}`;
 }
 if(q.includes('diabetes')||q.includes('sugar')){
