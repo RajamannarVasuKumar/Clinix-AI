@@ -23,6 +23,7 @@
 </div>
 <script>
 const chat=document.getElementById('chat');
+let lastTopic='general';
 function addHTML(html,who){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
 function add(t,who){addHTML(t.replace(/\n/g,'<br>'),who);}
 function hospitalCards(dept){
@@ -52,22 +53,49 @@ const name=prompt("Patient Name? (e.g. Neighbour Uncle)");
 if(!name) return;
 const ph=prompt("Your Phone Number?");
 const token="CLX-2026-"+Math.floor(1000+Math.random()*9000);
-const html=`<div class="green">✅ OP BOOKED SUCCESSFULLY!</div><br><b>Token ID:</b> #${token} • Priority ${dept} OP<br><b>Patient Name:</b> ${name}<br><b>Phone:</b> ${ph||'Not given'}<br><b>Hospital:</b> ${hosp}<br><b>Department:</b> ${dept} - ${op}<br><b>Time Slot:</b> Immediate Priority - Reach in 30 mins<br><br><b>Automated Confirmation Status:</b><br>✅ Email draft ready to hospital desk<br>✅ SMS draft ready to Patient & Hospital<br>✅ Ambulance 108 Dispatch Alert - Call 108 if emergency<br><br><a class="btn" href="tel:${phone}">📞 CALL HOSPITAL DESK (${phone})</a><a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hosp)}" target="_blank">📍 GET DIRECTIONS ON GOOGLE MAPS</a><br><small>Note: This is a demo booking token. Hospital will confirm on call. For emergency, call 108 directly. Do NOT wait for OP.</small>`;
+const hospEmail=hosp.includes('NRI')?'enquiry@nrias.ac.in':hosp.includes('Lalitha')?'info@lalithahospitals.com':'';
+const html=`<div class="green">✅ OP BOOKED SUCCESSFULLY!</div><br><b>Token ID:</b> #${token} • Priority ${dept} OP<br><b>Patient Name:</b> ${name}<br><b>Phone:</b> ${ph||'Not given'}<br><b>Hospital:</b> ${hosp}<br><b>Department:</b> ${dept} - ${op}<br><b>Time Slot:</b> Immediate Priority - Reach in 30 mins<br><br><b>Automated Confirmation Status:</b><br>✅ Email draft ready to hospital desk - Opening Gmail now...<br>✅ SMS draft ready to Patient & Hospital<br>✅ Ambulance 108 Dispatch Alert - Call 108 if emergency<br><br><a class="btn" href="tel:${phone}">📞 CALL HOSPITAL DESK (${phone})</a><a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hosp)}" target="_blank">📍 GET DIRECTIONS ON GOOGLE MAPS</a><br><small>Note: This is a demo booking token. Hospital will confirm on call. For emergency, call 108 directly. Do NOT wait for OP.</small>`;
 addHTML(html,'bot');
+if(hospEmail){
+const subject=encodeURIComponent('OP Booking Request - Token '+token+' - Clinix-AI');
+const body=encodeURIComponent('Hello '+hosp+',\n\nOP Booking Request via Clinix-AI\n\nToken ID: '+token+'\nPatient Name: '+name+'\nPhone: '+(ph||'Not given')+'\nDepartment: '+dept+' - '+op+'\nTime: Immediate Priority - Reach in 30 mins\n\nPlease confirm OP. Thank you.');
+setTimeout(()=>{window.location.href='mailto:'+hospEmail+'?subject='+subject+'&body='+body;},800);
+}else{
+alert('GGH ki email ledu. Please Call 8333814322 to confirm Token '+token);
+}
 }
 function getAnswer(q){
 q=q.toLowerCase();
+if(q.includes('treatment')||q.includes('cure')||q.includes('medicine')){
+if(lastTopic==='liver'){
+return `<b>Liver Cancer - Treatment Options (Moderate Guide)</b><br><br><b>1. Surgery:</b> If cancer is small and in one part, doctor removes that part of liver.<br><b>2. Liver Transplant:</b> In some cases, full liver is replaced. Needs donor + long waiting.<br><b>3. Chemotherapy / Targeted Therapy:</b> Medicines to kill cancer cells or stop growth. Tablets like Sorafenib are used in advanced stage.<br><b>4. Ablation / TACE:</b> Heat or injection to destroy tumour without big surgery.<br><b>5. Supportive Care:</b> Stop alcohol, low-salt diet, protein control, regular LFT tests.<br><br><b>Cost Idea:</b> Govt schemes - Aarogyasri / Ayushman Bharat can help in GGH & NRI. Take all reports to OP.<br><br><b>Do NOT take:</b> Herbal / Ayurvedic medicine without Oncologist permission. It can damage liver more.<br><br>${hospitalCards('Gastroenterology / Oncology')}`;
+}
+if(lastTopic==='heart'){
+return `<b>Heart Attack - Treatment in Hospital</b><br><br>1. <b>ECG + Blood Test (Troponin)</b> to confirm.<br>2. <b>Clot-busting Injection</b> or <b>Angioplasty (Stent)</b> - to open blocked artery. Golden time is first 90 mins.<br>3. <b>Bypass Surgery</b> - if many blockages.<br>4. <b>After Care:</b> BP, Sugar control, no smoking, walk daily, medicines for lifetime - do not stop without doctor.<br><br>${hospitalCards('Emergency & Cardiology')}`;
+}
+if(lastTopic==='fever'){
+return `<b>Fever - Treatment</b><br><br>1. Paracetamol 650mg after food as per doctor.<br>2. 3-4 litres water, ORS, light food.<br>3. Do NOT start antibiotics alone.<br>4. If fever >3 days, Dengue / Typhoid / Malaria test needed.<br><br>${hospitalCards('General Medicine')}`;
+}
+if(lastTopic==='diabetes'){
+return `<b>Diabetes - Treatment</b><br><br>1. Tablets - Metformin as per doctor. Some need Insulin injection.<br>2. Diet - Less rice, more vegetables, no sugar drinks.<br>3. Walk 30-45 mins daily.<br>4. Check HbA1c every 3 months. Foot care is very important.<br><br>${hospitalCards('Diabetology')}`;
+}
+return `<b>Treatment Options</b><br>Tell me for which disease? Example: "Liver cancer treatment options"<br><br>${hospitalCards('General OP')}`;
+}
 if(q.includes('liver')||q.includes('cancer')){
-return `<b>Liver Cancer - Detailed Information</b><br><br><b>What is it?</b><br>Abnormal growth of cells in the liver. Early symptoms are very few.<br><br><b>Symptoms:</b><br>- Pain on right side stomach, weight loss<br>- Loss of appetite, yellow eyes (Jaundice)<br>- Dark urine, swelling, tiredness<br><br><b>Causes:</b> Hepatitis B/C, Alcohol, Fatty Liver, Cirrhosis<br><br><b>Tests:</b> LFT, Ultrasound, CT/MRI, AFP, Hepatitis B/C<br><br><b>Next:</b> Consult Gastroenterologist / Oncologist immediately. Stop alcohol. Do not take herbal medicine without doctor advice.<br><br><b>What to do for your Neighbour Uncle:</b><br>1. Take all old reports to OP<br>2. Do NOT delay - Book OP today<br>3. If yellow eyes + severe pain + vomiting blood - Go to Emergency now, do not wait for OP.<br><br>${hospitalCards('Gastroenterology / Oncology')}`;
+lastTopic='liver';
+return `<b>Liver Cancer - Moderate Detailed Information</b><br><br><b>What is it?</b><br>Abnormal growth of cells in the liver. In early stage, symptoms are very few, so most people find it late.<br><br><b>Main Symptoms:</b><br>- Pain on right side stomach, weight loss without reason<br>- Loss of appetite, yellow eyes / skin (Jaundice)<br>- Dark urine, swelling in legs / stomach, heavy tiredness<br>- Fever that comes and goes<br><br><b>Main Causes:</b><br>1. Hepatitis B / C infection (most common in India)<br>2. Long-term Alcohol use<br>3. Fatty Liver + Diabetes + Obesity<br>4. Cirrhosis - liver becoming hard over years<br><br><b>Tests Needed:</b><br>- LFT Blood Test, Ultrasound Abdomen<br>- CT / MRI Scan, AFP Tumour Marker<br>- Hepatitis B/C Test, Biopsy if doctor says<br><br><b>What to do for your Neighbour Uncle:</b><br>1. Take ALL old reports to OP, do not miss any<br>2. Stop alcohol completely, no herbal medicine<br>3. Do NOT delay - Book OP today<br>4. If yellow eyes + severe pain + vomiting blood - Go to Emergency NOW, do not wait for OP.<br><br><b>Next Step:</b> Type "Treatment options" - I will show treatment.<br><br>${hospitalCards('Gastroenterology / Oncology')}`;
 }
 if(q.includes('heart')||q.includes('chest pain')||q.includes('attack')){
-return `<b>Heart Attack - EMERGENCY</b><br><br><b>Symptoms:</b> Chest pain >5 mins, pain to left arm/jaw, breathlessness, sweating, nausea<br><br><b>What to do NOW:</b><br>1. Call 108 Ambulance NOW<br>2. Make person sit and rest<br>3. Sorbitrate if doctor prescribed earlier<br>4. Do NOT drive alone, do NOT wait for OP<br><br><b>At Hospital:</b> ECG, Troponin, Angiogram<br><br>${hospitalCards('Emergency & Cardiology')}`;
+lastTopic='heart';
+return `<b>Heart Attack - EMERGENCY - Moderate Guide</b><br><br><b>How to Identify:</b><br>- Chest pain / pressure for more than 5 mins, not going away<br>- Pain spreading to left arm, jaw, back, stomach<br>- Breathlessness, heavy sweating, nausea, dizziness<br>- Some people, especially diabetic, get only breathlessness without chest pain<br><br><b>What to do NOW (First 10 mins are Golden):</b><br>1. Call 108 Ambulance NOW - Do NOT wait<br>2. Make person sit and rest, loosen tight clothes<br>3. If doctor gave Sorbitrate earlier, keep under tongue as told<br>4. Do NOT drive alone, do NOT give water / food if unconscious<br>5. If person stops breathing and you know CPR, start CPR<br><br><b>At Hospital They Will Do:</b><br>ECG in 10 mins, Troponin blood test, Angiogram, Stent or Injection to open block.<br><br><b>After Attack - Prevention:</b><br>No smoking, less salt / oil, BP + Sugar control, daily walk after doctor permission.<br><br>${hospitalCards('Emergency & Cardiology')}`;
 }
 if(q.includes('fever')){
-return `<b>Fever - Complete Guide</b><br>Temp? Days? Cold/cough? Paracetamol 650mg as per doctor, 3-4 litres water, rest. Do NOT start antibiotics alone. If >3 days or 104F - go to doctor.<br><br>${hospitalCards('General Medicine')}`;
+lastTopic='fever';
+return `<b>Fever - Moderate Complete Guide</b><br><br><b>Common Causes:</b> Viral fever, Cold, Dengue, Typhoid, Malaria, Urine infection.<br><br><b>Home Care:</b><br>- Paracetamol 650mg after food as per doctor, not more than 3-4 times a day<br>- 3-4 litres water, ORS, coconut water<br>- Wet cloth on forehead if temp is very high<br>- Full rest, light food like rice porridge<br><br><b>Do NOT Do:</b><br>- Do NOT start antibiotics / injection alone<br>- Do NOT take 2-3 paracetamol tablets together<br>- Do NOT cover with thick blanket<br><br><b>Go to Doctor Immediately If:</b><br>- Fever >3 days, or 104F+, or fits / unconscious<br>- Rashes, bleeding gums, severe headache, vomiting<br>- Child below 5 years or old person above 65<br><br>${hospitalCards('General Medicine')}`;
 }
 if(q.includes('diabetes')||q.includes('sugar')){
-return `<b>Diabetes - Detailed</b><br>Fasting 70-99 Normal, 126+ Diabetes. HbA1c 6.5+ Diabetes. Reduce rice, walk 30-45 mins, take medicine on time.<br><br>${hospitalCards('Diabetology')}`;
+lastTopic='diabetes';
+return `<b>Diabetes - Moderate Detailed Guide</b><br><br><b>Normal Values:</b><br>- Fasting: 70-99 Normal, 100-125 Pre-diabetes, 126+ Diabetes<br>- After Food (PP): Below 140 Normal<br>- HbA1c: Below 5.7 Normal, 6.5+ Diabetes<br><br><b>Symptoms:</b><br>More thirst, more urine, more hunger, weight loss, slow wound healing, tingling in feet, blurry vision.<br><br><b>Daily Control - 4 Pillars:</b><br>1. <b>Food:</b> Less white rice, more vegetables, brown rice / millets, no cool drinks / sweets<br>2. <b>Walk:</b> 30-45 mins daily, after food 10 mins walk is very good<br>3. <b>Medicine:</b> Take on time, never skip. Do not change dose yourself.<br>4. <b>Check:</b> Sugar check weekly, HbA1c every 3 months, Eye + Foot check yearly<br><br><b>Danger Signs:</b> Very low sugar - sweating, shaking, confusion - give glucose / juice immediately.<br><br>${hospitalCards('Diabetology')}`;
 }
 if(q.includes('hospital')||q.includes('op')){
 return `<b>Hospitals & OP - Guntur</b><br>GGH: Emergency 24/7 FREE, OP 9 AM - 1 PM, Phone 8333814322<br>NRI: OP 9 AM - 5 PM, Phone 08645-230101, Email enquiry@nrias.ac.in<br>Lalitha: OP 10 AM - 5 PM, Phone 0863-2217401<br><br>For Emergency, do NOT wait for OP. Go to Emergency directly.<br><br>${hospitalCards('General OP')}`;
