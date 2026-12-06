@@ -8,16 +8,15 @@ AI Health Assistant + Multi-City OP Booking Backend.
 Piloted in Guntur, designed to scale to any city in India.
 
 ## Architecture
-
-backend-python/
-  app.py - API layer only, no business logic
-  requirements.txt
-  README.md
-  src/
-    __init__.py
-    models.py - Pydantic contracts
-    triage_service.py - Core logic
-    hospitals.py - Multi-city data layer
+- backend-python/
+- app.py - API layer only, no business logic
+- requirements.txt
+- README.md
+- src/
+- __init__.py
+- models.py - Pydantic contracts
+- triage_service.py - Core logic
+- hospitals.py - Multi-city data layer
 
 ## Why This Design?
 - **Separation of Concerns:** API, Logic, Data are separate.
@@ -26,8 +25,8 @@ backend-python/
 - **Testable:** triage_service.py has no FastAPI dependency, can be unit-tested.
 
 ## Run
-pip install -r requirements.txt
-uvicorn app:app --reload --port 8000
+- Step 1: pip install -r requirements.txt
+- Step 2: uvicorn app:app --reload --port 8000
 
 ## APIs
 - GET /api/health
