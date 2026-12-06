@@ -26,60 +26,44 @@
 <script>
 const chat=document.getElementById('chat');
 let lastTopic='general';
-let currentCity='Guntur';
 function getCity(){ return document.getElementById('city').value || 'Guntur'; }
-function changeCity(){ currentCity=getCity(); addHTML(`📍 City changed to <b>${currentCity}</b>. Now hospitals will show for ${currentCity}. Try "Hospitals OP" again.`,'bot'); }
+function changeCity(){ addHTML(`📍 City changed to <b>${getCity()}</b>. Now hospitals will show for ${getCity()}. Try "Hospitals OP" again.`,'bot'); }
 function addHTML(html,who){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
 function add(t,who){addHTML(t.replace(/\n/g,'<br>'),who);}
+const HOSPITALS={
+'Guntur':[{name:'Govt General Hospital, Guntur',phone:'8333814322',email:'',op:'9 AM - 1 PM • Free OP'},{name:'NRI General Hospital, Chinakakani',phone:'08645230101',email:'enquiry@nrias.ac.in',op:'9 AM - 5 PM'},{name:'Lalitha Super Speciality Hospital, Guntur',phone:'08632217401',email:'info@lalithahospitals.com',op:'10 AM - 5 PM'}],
+'Hyderabad':[{name:'Osmania General Hospital, Hyderabad',phone:'04023538846',email:'',op:'9 AM - 1 PM • Free OP'},{name:'Gandhi Hospital, Secunderabad',phone:'04027505566',email:'',op:'9 AM - 5 PM • Free OP'}],
+'Bengaluru':[{name:'Victoria Hospital, Bengaluru',phone:'08026701150',email:'',op:'9 AM - 1 PM • Free OP'}],
+'Vijayawada':[{name:'Govt General Hospital, Vijayawada',phone:'08662452244',email:'',op:'9 AM - 1 PM • Free OP'}]
+};
 function hospitalCards(dept){
 const city=getCity();
-if(city==='Guntur'){
-return `<div class="card"><h3>🏥 Nearby Hospitals - Guntur (Pilot)</h3>
-<p><b>1. Govt General Hospital, Guntur</b><br>Emergency 24/7 FREE • OP: 9 AM - 1 PM<br>📞 8333814322 • Free OP</p>
-<a class="btn" href="tel:8333814322">📞 CALL GGH</a>
-<button class="btn" onclick="bookOP('Government General Hospital, Guntur','8333814322','${dept}','General OP')">Book OP / Alert ER - GGH</button>
-<a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=Government+General+Hospital+Guntur" target="_blank">📍 GET DIRECTIONS</a>
-</div>
-<div class="card"><h3>🏥 NRI General Hospital, Chinakakani</h3>
-<p>Emergency 24/7 • OP: 9 AM - 5 PM<br>📞 08645-230101 • ✉️ enquiry@nrias.ac.in</p>
-<a class="btn" href="tel:08645230101">📞 CALL NRI (08645-230101)</a>
-<a class="btn btn2" href="mailto:enquiry@nrias.ac.in?subject=OP Booking Request - Clinix-AI&body=Hello, I want to book OP. Patient details will be shared on call.">✉️ EMAIL HOSPITAL</a>
-<button class="btn" onclick="bookOP('NRI General Hospital, Chinakakani','08645-230101','${dept}','${dept}')">Book OP - NRI</button>
-<a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=NRI+General+Hospital+Chinakakani" target="_blank">📍 GET DIRECTIONS</a>
-</div>
-<div class="card"><h3>🏥 Lalitha Super Speciality Hospital, Guntur</h3>
-<p>Emergency 24/7 • OP: 10 AM - 5 PM<br>📞 0863-2217401 • ✉️ info@lalithahospitals.com</p>
-<a class="btn" href="tel:08632217401">📞 CALL LALITHA</a>
-<a class="btn btn2" href="mailto:info@lalithahospitals.com?subject=OP Booking Request - Clinix-AI&body=Hello, I want to book OP.">✉️ EMAIL HOSPITAL</a>
-<button class="btn" onclick="bookOP('Lalitha Super Speciality Hospital, Guntur','0863-2217401','${dept}','${dept}')">Book OP - Lalitha</button>
-<a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=Lalitha+Super+Speciality+Hospital+Guntur" target="_blank">📍 GET DIRECTIONS</a>
-</div>`;
+const list=HOSPITALS[city];
+if(list){
+let html=`<div class="card"><h3>🏥 Nearby Hospitals - ${city}</h3><p>Verified Govt Hospitals - Tap Call / Book OP</p></div>`;
+list.forEach(h=>{
+const safeName=h.name.replace(/'/g,"");
+html+=`<div class="card"><h3>🏥 ${h.name}</h3><p>Emergency 24/7 • OP: ${h.op}<br>📞 ${h.phone} ${h.email?'• ✉️ '+h.email:''}</p><a class="btn" href="tel:${h.phone}">📞 CALL ${h.name.split(',')[0].toUpperCase()}</a>${h.email?`<a class="btn btn2" href="mailto:${h.email}?subject=OP Booking Request - Clinix-AI">✉️ EMAIL HOSPITAL</a>`:''}<button class="btn" onclick="bookOP('${safeName}','${h.phone}','${dept}','General OP','${h.email}')">Book OP - ${h.name.split(',')[0]}</button><a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name)}" target="_blank">📍 GET DIRECTIONS</a></div>`;
+});
+return html+`<div class="card"><p>📞 Emergency anywhere in India: <b>108</b> / <b>112</b></p></div>`;
 }
-return `<div class="card"><h3>🏥 Nearby Hospitals - ${city}</h3>
-<p><b>Govt General Hospital, ${city}</b><br>Emergency 24/7 • OP: 9 AM - 1 PM • Free / Low Cost<br>For exact phone, tap Directions / Search below.</p>
-<a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=Government+General+Hospital+${encodeURIComponent(city)}" target="_blank">📍 FIND GOVT HOSPITAL IN ${city.toUpperCase()}</a>
-<button class="btn" onclick="bookOP('Government General Hospital, ${city}','108','${dept}','General OP')">Book OP - Govt Hospital, ${city}</button>
-</div>
-<div class="card"><h3>🏥 Private Hospitals - ${city}</h3>
-<p>Emergency 24/7 • OP: 9 AM - 5 PM<br>Search top-rated ${dept} hospitals near you.</p>
-<a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dept)}+hospital+${encodeURIComponent(city)}" target="_blank">📍 FIND ${dept.toUpperCase()} HOSPITALS IN ${city.toUpperCase()}</a>
-<button class="btn" onclick="bookOP('Nearest ${dept} Hospital, ${city}','108','${dept}','${dept}')">Book OP - Nearest Hospital, ${city}</button>
-</div>
-<div class="card"><p>📞 Emergency anywhere in India: <b>108</b> (Ambulance) / <b>112</b><br><small>Clinix-AI is live in Guntur as pilot. Other cities show via Google Maps + 108. Full verified list coming soon.</small></p></div>`;
+return `<div class="card"><h3>🏥 Nearby Hospitals - ${city}</h3><p><b>Govt General Hospital, ${city}</b><br>Emergency 24/7 • OP: 9 AM - 1 PM • Free / Low Cost</p><a class="btn" href="tel:108">📞 CALL 108 - AMBULANCE</a><button class="btn" onclick="bookOP('Government General Hospital, ${city}','108','${dept}','General OP','')">Book OP - Govt Hospital, ${city}</button><a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=Government+General+Hospital+${encodeURIComponent(city)}" target="_blank">📍 FIND GOVT HOSPITAL IN ${city.toUpperCase()}</a></div><div class="card"><h3>🏥 Private Hospitals - ${city}</h3><p>Emergency 24/7 • OP: 9 AM - 5 PM</p><a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dept)}+hospital+${encodeURIComponent(city)}" target="_blank">📍 FIND ${dept.toUpperCase()} HOSPITALS IN ${city.toUpperCase()}</a><button class="btn" onclick="bookOP('Nearest ${dept} Hospital, ${city}','108','${dept}','${dept}','')">Book OP - Nearest Hospital, ${city}</button></div>`;
 }
-function bookOP(hosp,phone,dept,op){
+function bookOP(hosp,phone,dept,op,email){
 const name=prompt("Patient Name? (e.g. Neighbour Uncle)");
 if(!name) return;
 const ph=prompt("Your Phone Number?");
 const token="CLX-2026-"+Math.floor(1000+Math.random()*9000);
-const hospEmail=hosp.includes('NRI')?'enquiry@nrias.ac.in':hosp.includes('Lalitha')?'info@lalithahospitals.com':'';
-const html=`<div class="green">✅ OP BOOKED SUCCESSFULLY!</div><br><b>Token ID:</b> #${token} • Priority ${dept} OP<br><b>Patient Name:</b> ${name}<br><b>Phone:</b> ${ph||'Not given'}<br><b>City:</b> ${getCity()}<br><b>Hospital:</b> ${hosp}<br><b>Department:</b> ${dept} - ${op}<br><b>Time Slot:</b> Immediate Priority - Reach in 30 mins<br><br><b>Automated Confirmation Status:</b><br>✅ Email draft ready to hospital desk - Opening Gmail now...<br>✅ SMS draft ready to Patient & Hospital<br>✅ Ambulance 108 Dispatch Alert - Call 108 if emergency<br><br><a class="btn" href="tel:${phone}">📞 CALL HOSPITAL DESK (${phone})</a><a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hosp)}" target="_blank">📍 GET DIRECTIONS ON GOOGLE MAPS</a><br><small>Note: This is a demo booking token. Hospital will confirm on call. For emergency, call 108 directly. Do NOT wait for OP.</small>`;
+const waText=encodeURIComponent(`Hello, OP Booking via Clinix-AI\nToken: ${token}\nPatient: ${name}\nPhone: ${ph||'Not given'}\nCity: ${getCity()}\nHospital: ${hosp}\nDept: ${dept} - ${op}\nPlease confirm OP.`);
+const html=`<div class="green">✅ OP BOOKED SUCCESSFULLY!</div><br><b>Token ID:</b> #${token} • Priority ${dept} OP<br><b>Patient Name:</b> ${name}<br><b>Phone:</b> ${ph||'Not given'}<br><b>City:</b> ${getCity()}<br><b>Hospital:</b> ${hosp}<br><b>Department:</b> ${dept} - ${op}<br><b>Time Slot:</b> Immediate Priority - Reach in 30 mins<br><br><b>Next Step - Confirm with Hospital:</b><br>${email?`✅ Email draft ready - Tap EMAIL below, press SEND in Gmail<br>`:''}✅ WhatsApp draft ready - Tap WhatsApp below<br>✅ Call ready - Tap CALL below<br><br><a class="btn" href="tel:${phone}">📞 CALL HOSPITAL DESK (${phone})</a>${email?`<a class="btn btn2" href="mailto:${email}?subject=${encodeURIComponent('OP Booking - Token '+token)}&body=${encodeURIComponent('Token: '+token+'\nPatient: '+name+'\nPhone: '+(ph||'Not given')+'\nCity: '+getCity()+'\nHospital: '+hosp+'\nDept: '+dept+'\nPlease confirm OP.')}">✉️ SEND EMAIL TO HOSPITAL</a>`:''}<a class="btn" style="background:#25D366" href="https://wa.me/91${phone.replace(/[^0-9]/g,'').slice(-10)}?text=${waText}" target="_blank">💬 SEND WHATSAPP TO HOSPITAL</a><a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hosp)}" target="_blank">📍 GET DIRECTIONS</a><br><small>Note: This is a demo token. Press SEND in Gmail / WhatsApp to actually send. For emergency, call 108 directly.</small>`;
 addHTML(html,'bot');
-if(hospEmail){
+if(email){
+setTimeout(()=>{
 const subject=encodeURIComponent('OP Booking Request - Token '+token+' - Clinix-AI');
-const body=encodeURIComponent('Hello '+hosp+',\n\nOP Booking Request via Clinix-AI\n\nToken ID: '+token+'\nPatient Name: '+name+'\nPhone: '+(ph||'Not given')+'\nCity: '+getCity()+'\nDepartment: '+dept+' - '+op+'\nTime: Immediate Priority - Reach in 30 mins\n\nPlease confirm OP. Thank you.');
-setTimeout(()=>{window.location.href='mailto:'+hospEmail+'?subject='+subject+'&body='+body;},800);
-}else{ if(getCity()==='Guntur' && hosp.includes('GGH')){ alert('GGH ki email ledu. Please Call 8333814322 to confirm Token '+token); } else { alert('Hospital ki call chesi Token '+token+' confirm cheyyandi. Emergency aithe 108 ki call cheyyandi.'); } }
+const body=encodeURIComponent('Hello '+hosp+',\n\nOP Booking Request via Clinix-AI\n\nToken ID: '+token+'\nPatient Name: '+name+'\nPhone: '+(ph||'Not given')+'\nCity: '+getCity()+'\nDepartment: '+dept+' - '+op+'\nTime: Immediate Priority\n\nPlease confirm OP. Thank you.');
+window.location.href='mailto:'+email+'?subject='+subject+'&body='+body;
+},800);
+}
 }
 function getAnswer(q){
 q=q.toLowerCase();
@@ -105,7 +89,7 @@ if(q.includes('dengue')){ lastTopic='fever'; return `<b>Dengue Fever - Detailed 
 if(q.includes('back pain')||q.includes('joint')||q.includes('knee pain')||q.includes('back')){ lastTopic='back'; return `<b>Back Pain / Joint Pain - Detailed Guide</b><br><br><b>Causes:</b> Wrong posture, long sitting, heavy lifting, less exercise, Vitamin D / Calcium low, old age arthritis.<br><br><b>Home Care:</b> Do NOT take bed rest for many days - walk little. Hot water bag 15 mins, light stretching, correct sitting, weight control.<br><br><b>Medicines:</b> Pain balm / Paracetamol as per doctor. Do NOT take pain killers daily without doctor - damages kidney.<br><br><b>Go to Doctor If:</b> Pain after fall / accident, leg numbness, no urine control, fever + back pain, pain >2 weeks.<br><br>${hospitalCards('Orthopedics')}`; }
 if(q.includes('fever')||q.includes('typhoid')){ lastTopic='fever'; if(q.includes('typhoid')){ return `<b>Typhoid Fever - Detailed Guide</b><br><br><b>What is it?</b><br>Bacterial infection by Salmonella Typhi, spreads through contaminated water / food.<br><br><b>Symptoms:</b> Fever increasing day by day 103-104F, headache, stomach pain, constipation / loose motions, weakness, rose spots.<br><br><b>Tests:</b> Widal, Blood Culture (Best), CBC.<br><br><b>Care:</b> Antibiotics only as per doctor, full course 7-14 days. Paracetamol, boiled water, ORS, light food, full rest 7-10 days.<br><br><b>Emergency:</b> Severe stomach pain, vomiting blood, unconscious.<br><br><b>Prevention:</b> Boiled water, wash hands, avoid street food.<br><br>${hospitalCards('General Medicine')}`; } return `<b>Fever - Detailed Complete Guide</b><br><br><b>Causes:</b> Viral, Cold, Dengue, Typhoid, Malaria, Urine infection.<br><br><b>Home Care:</b> Paracetamol 650mg as per doctor, 3-4 litres water, ORS, wet cloth if very high, rest, light food.<br><br><b>Do NOT:</b> Do NOT start antibiotics alone, do NOT take 2-3 paracetamol together.<br><br><b>Go to Doctor If:</b> Fever >3 days, 104F+, fits, rashes, bleeding, child <5 or old >65.<br><br>${hospitalCards('General Medicine')}`; }
 if(q.includes('diabetes')||q.includes('sugar')){ lastTopic='diabetes'; return `<b>Diabetes - Detailed Guide</b><br><br><b>Normal:</b> Fasting 70-99, 100-125 Pre-diabetes, 126+ Diabetes. HbA1c 6.5+ Diabetes.<br><br><b>Symptoms:</b> More thirst, urine, hunger, weight loss, slow wound healing, tingling feet, blurry vision.<br><br><b>4 Pillars:</b> 1. Food - Less rice, more vegetables 2. Walk 30-45 mins 3. Medicine on time 4. Check - HbA1c every 3 months, Eye + Foot yearly.<br><br><b>Danger:</b> Low sugar - sweating, shaking, confusion - give glucose / juice immediately.<br><br>${hospitalCards('Diabetology')}`; }
-if(q.includes('hospital')||q.includes('op')){ return `<b>Hospitals & OP - ${getCity()}</b><br>Select your city on top. Guntur is our pilot with verified numbers.<br>Other cities: Govt Hospital + Google Maps search + 108.<br><br>For Emergency, do NOT wait for OP. Go to Emergency directly.<br><br>${hospitalCards('General OP')}`; }
+if(q.includes('hospital')||q.includes('op')){ return `<b>Hospitals & OP - ${getCity()}</b><br>Select your city on top. Guntur is our pilot with verified numbers.<br><br>For Emergency, do NOT wait for OP. Go to Emergency directly.<br><br>${hospitalCards('General OP')}`; }
 return `<b>Thanks for asking.</b><br>Tell me in detail: Since how many days? Fever / Pain / Vomiting? Ask like "Neighbour uncle is suffering from liver cancer" - I will give full answer + Hospitals + OP Booking.`;
 }
 function ask(t){add(t,'user');setTimeout(()=>addHTML(getAnswer(t),'bot'),300);}
@@ -113,4 +97,4 @@ function send(){const i=document.getElementById('q');if(!i.value.trim())return;c
 window.onload=()=>{addHTML("Hello! I am <b>Clinix-AI</b>.<br><br>Select your city on top. Tell me your health problem. I will explain in English + show Nearby Hospitals in your city + OP Booking.<br><br>Try: <b>Neighbour uncle is suffering from liver cancer</b>",'bot');}
 </script>
 </body>
-  </html>
+</html>
