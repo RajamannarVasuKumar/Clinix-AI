@@ -65,7 +65,7 @@ return `<div class="card"><h3>🏥 Nearby Hospitals - ${city}</h3>
 <a class="btn btn2" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dept)}+hospital+${encodeURIComponent(city)}" target="_blank">📍 FIND ${dept.toUpperCase()} HOSPITALS IN ${city.toUpperCase()}</a>
 <button class="btn" onclick="bookOP('Nearest ${dept} Hospital, ${city}','108','${dept}','${dept}')">Book OP - Nearest Hospital, ${city}</button>
 </div>
-<div class="card"><p>📞 Emergency anywhere in India: <b>108</b> (Ambulance) / <b>112</b><br><small>Clinix-AI is live in Guntur as pilot. Other cities show via 【entity-Google Maps¦canonical_name=Google Maps】 + 108. Full verified list coming soon.</small></p></div>`;
+<div class="card"><p>📞 Emergency anywhere in India: <b>108</b> (Ambulance) / <b>112</b><br><small>Clinix-AI is live in Guntur as pilot. Other cities show via Google Maps + 108. Full verified list coming soon.</small></p></div>`;
 }
 function bookOP(hosp,phone,dept,op){
 const name=prompt("Patient Name? (e.g. Neighbour Uncle)");
